@@ -1,0 +1,37 @@
+# Build and operations
+
+## Android
+
+Windows, JDK 21, Android SDK platform android-37.0 and Build Tools 36.0.0. The native Java app targets API 37 and supports API 26 and later. No Gradle project or embedded server credentials are needed.
+
+```powershell
+.\Build.ps1 -Sdk $env:ANDROID_HOME -Jdk $env:JAVA_HOME
+adb install -r .\release\TF-TRACK.apk
+```
+
+The build compiles resources and Java, runs JVM tests with a checksum-pinned JSON test dependency, dexes, aligns, signs and verifies the package. The first build needs Maven Central for the test JAR. Android supplies its own JSON implementation at runtime.
+
+Keep **work/install.p12** and **work/signing.txt** together in secure offline storage. A fresh checkout creates a different key. It cannot update the owner’s installed build. Never commit the work folder. For each release, update Android version metadata and the version displayed in MainActivity, verify the signed APK, publish the versioned GitHub release with its SHA-256 and update **service/public/version.json** to point at the published version. The Vercel production branch is **main**, rooted at **service**. APK downloads remain private.
+
+## Sync service
+
+Run `go test ./...` inside **service** with Go 1.26+. The function uses a write-enabled deploy key restricted to a separate private storage repository. The origin and GitHub host key are pinned in **api/sync.go**. Configure production-only sensitive variables in Vercel.
+
+| Variable | Purpose |
+| --- | --- |
+| VAULT_KEY | Dedicated OpenSSH private key for the isolated storage repo |
+| ROOMS | Comma-separated SHA-256 verifiers, with no spaces |
+
+Generate a fresh random invite with **tools/New-Room.ps1**. Store the code privately. Append only the verifier to the list and redeploy. Removing a verifier denies future requests for that room on the current endpoint. Older deployments and Git history may retain data. After a compromise, migrate to a new code and review access to old deployments. Anyone with source push access can change the production function. Limit collaborators accordingly.
+
+### Protocol for future clients
+
+Normalize the room code to 32 lowercase hex characters with no separators. All hashes below use SHA-256 over UTF-8. Send POST JSON to `/api/sync` over HTTPS. No credentials in URLs.
+
+- **key** is lowercase hex of the digest of `room:` followed by the code. The server stores the hex digest of this key as the verifier and filename.
+- **Read** with only key. The reply contains a revision and optional base64 payload.
+- **Encrypt** UTF-8 schema v1 JSON with AES-256-GCM using the raw digest of `data:` followed by the code. Prepend a fresh random 12-byte IV to ciphertext with its 16-byte authentication tag and encode in base64.
+- **Write** with key, base set to the read revision, and data. Re-read and merge after HTTP 409. Stale revisions and non-fast-forward pushes are rejected. No forced writes.
+- The payload includes players with stable UUIDs, fields and per-field millisecond edit timestamps. Session keys contain a timestamp and UUID. Deletions retain a redacted marker for synchronization.
+
+Designed for small private groups. Maximum encrypted payload is 1 MiB per room. The function shallow-clones the vault into memory. Each changed snapshot creates a commit. Account limits for GitHub, function calls, compute and transfer still apply. There is no Vercel Blob, database, background polling service or paid storage integration.

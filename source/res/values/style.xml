@@ -1,0 +1,8 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101115</item>
+        <item name="android:colorAccent">#F1324B</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <color name="red">#D71538</color>
+</resources>

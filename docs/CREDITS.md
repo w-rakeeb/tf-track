@@ -1,0 +1,13 @@
+# Credits
+
+TF TRACK is an independent fan utility by [w-rakeeb](https://github.com/w-rakeeb). THE FINALS and associated artwork belong to Embark Studios and their respective owners. No affiliation or endorsement is implied. Do not redistribute third-party artwork without appropriate rights.
+
+- [Official THE FINALS site](https://www.reachthefinals.com/) supplied the Season 12 stage background and two contestant poses. Source files are listed below.
+- [Ranked Leagues on THE FINALS Wiki](https://www.thefinals.wiki/wiki/Ranked_Leagues) supplied the six league emblems. Divisions are illustrative.
+- The TF monogram is original. GitHub’s mark identifies GitHub links.
+- Barlow Condensed, Geist, Inter and Cal Sans use the SIL Open Font License. Individual notices ship in [source/assets](../source/assets).
+- [Lanyard](https://github.com/Phineas/lanyard) provides optional opt-in Discord lookup. No Discord access token is used.
+
+## Artwork
+
+[Stage](https://images.squarespace-cdn.com/content/v1/62d66fa29e72c560f8efc020/ccfe61a5-9780-4e17-9715-7617bb91a6b2/S12_Keyart_BKG.png?format=1000w) · [Runner](https://images.squarespace-cdn.com/content/v1/62d66fa29e72c560f8efc020/fc2d42c1-375d-4de7-a1ac-56873bf29f24/Right+Pose.png?format=1000w) · [Champion](https://images.squarespace-cdn.com/content/v1/62d66fa29e72c560f8efc020/7c70de0d-9c13-4c9b-a536-0a8f722e2f3b/Vertical+Pose_Crop.png?format=1000w)

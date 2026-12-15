@@ -11,6 +11,12 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 final class Cloud {
     static final String HOST="https://tf-track.vercel.app";
     static final String REPO="https://github.com/w-rakeeb/tf-track";
+    static boolean newer(String latest,String installed){
+        if(!latest.matches("[0-9]+\\.[0-9]+\\.[0-9]+"))throw new IllegalArgumentException("Invalid release");
+        String[] x=latest.split("\\."),y=installed.split("\\.");
+        for(int i=0;i<3;i++){int a=Integer.parseInt(x[i]),b=Integer.parseInt(y[i]);if(a!=b)return a>b;}
+        return false;
+    }
     static String read(InputStream input,int limit)throws IOException{
         try(InputStream in=input;ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buf=new byte[8192];int n;
@@ -20,7 +26,7 @@ final class Cloud {
     }
     static JSONObject request(String url,JSONObject body)throws Exception{
         HttpURLConnection con=(HttpURLConnection)new URL(url).openConnection();
-        con.setConnectTimeout(9000);con.setReadTimeout(26000);con.setUseCaches(false);
+        con.setRequestProperty("User-Agent","TF-TRACK-Android");con.setConnectTimeout(9000);con.setReadTimeout(26000);con.setUseCaches(false);
         con.setInstanceFollowRedirects(false);
         try{
             if(body!=null){

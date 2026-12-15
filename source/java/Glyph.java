@@ -10,7 +10,7 @@ import android.graphics.drawable.Drawable;
 
 final class Glyph extends Drawable {
     enum Mark { PHONE, CLOCK, PLUS, CALENDAR, NOTE, PERSON, PAUSE, PLAY, BELL,  ACTIVITY, APPS, SYSTEM, DISABLED, SEARCH, CLOSE, REFRESH, BATTERY, CHEVRON,
-        BACK, PRESET, SELECT, CHECK, SQUARE, MORE, LINK, STOP, SLIDERS, RESTORE, TRASH, OPEN, PALETTE, SETTINGS, INFO, MOON, COPY, STAR, SAVED, EDIT, LIST, CARDS, TEAM, SHARE, CLOUD, GITHUB }
+        BACK, PRESET, SELECT, CHECK, SQUARE, MORE, LINK, STOP, SLIDERS, RESTORE, TRASH, OPEN, PALETTE, SETTINGS, INFO, MOON, COPY, TROPHY, DISCORD, STAR, SAVED, EDIT, LIST, CARDS, TEAM, SHARE, CLOUD, GITHUB }
 
     private final Mark mark;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -101,16 +101,13 @@ final class Glyph extends Drawable {
                 line(canvas,9,4,9,20);
                 line(canvas,15,4,15,20);
                 break;
+            case TROPHY:
+                line(canvas,6,3,18,3,18,9,17,12,14,15,10,15,7,12,6,9,6,3);
+                line(canvas,6,5,2,5,3,10,7,12);line(canvas,18,5,22,5,21,10,17,12);
+                line(canvas,12,15,12,20);line(canvas,7,21,17,21);break;
             case SETTINGS:
-                canvas.drawCircle(12,12,6,paint);
-                canvas.drawCircle(12,12,2,paint);
-                for (int turn=0;turn<8;turn++) {
-                    canvas.save();
-                    canvas.rotate(turn*45,12,12);
-                    line(canvas,12,3,12,6);
-                    canvas.restore();
-                }
-                break;
+                canvas.drawCircle(12,12,3.3f,paint);
+                line(canvas,10,2,14,2,14.8f,4.5f,16.6f,5.5f,19.2f,5,21.2f,8.5f,19.5f,10.5f,19.5f,13.5f,21.2f,15.5f,19.2f,19,16.6f,18.5f,14.8f,19.5f,14,22,10,22,9.2f,19.5f,7.4f,18.5f,4.8f,19,2.8f,15.5f,4.5f,13.5f,4.5f,10.5f,2.8f,8.5f,4.8f,5,7.4f,5.5f,9.2f,4.5f,10,2);break;
             case INFO:
                 canvas.drawCircle(12,12,8.5f,paint);
                 canvas.drawCircle(12,8.5f,.5f,paint);

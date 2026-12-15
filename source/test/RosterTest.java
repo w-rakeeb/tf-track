@@ -20,6 +20,13 @@ public class RosterTest {
         assert discordId("https://discord.com/users/111111111111111111").length()==18;
         assert discordId("username").isEmpty();assert discordId("https://example.com/users/111111111111111111").isEmpty();
         boolean rejected=false;try{Roster.decode("{}");}catch(Exception e){rejected=true;}assert rejected;
+        assert Cloud.newer("1.10.0","1.9.9")&&!Cloud.newer("1.1.0","1.1.0");
+        Player custom=one.copy();custom.put("extra:Playstyle","Support\\nScout".replace("\\n","\n"));custom.put("photo","aGVsbG8=");
+        a.save(custom);
+        Player roundtrip=Roster.decode(a.encode()).byTag(custom.tag());
+        assert roundtrip.extras().size()==1&&roundtrip.report().contains("Support, Scout");
+        assert b.merged(a).byTag(custom.tag()).get("photo").equals("aGVsbG8=");
+        assert Roster.paste("Embark ID: Legacy\nMain contestants: Light").byTag("Legacy").tags(3).contains("Light");
         String code="0123456789abcdef0123456789abcdef";String sealed=Cloud.seal(code,c.encode());
         assert Cloud.unseal(code,sealed).equals(c.encode());
         rejected=false;try{Cloud.unseal(code+"1",sealed);}catch(Exception e){rejected=true;}assert rejected;

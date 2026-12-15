@@ -12,15 +12,32 @@ final class Motion {
     static int blend(int a,int b,float f){return Color.argb(255,Math.round(Color.red(a)+(Color.red(b)-Color.red(a))*f),Math.round(Color.green(a)+(Color.green(b)-Color.green(a))*f),Math.round(Color.blue(a)+(Color.blue(b)-Color.blue(a))*f));}
     static void enter(View v,float distance){
         if(!ValueAnimator.areAnimatorsEnabled())return;
-        v.animate().cancel();v.setTranslationX(distance);v.setAlpha(.17f);
-        v.animate().alpha(1).translationX(0).setDuration(230).setInterpolator(EASE).start();
+        v.animate().cancel();v.setTranslationY(distance);v.setAlpha(.16f);
+        v.animate().alpha(1).translationY(0).setDuration(345).setInterpolator(EASE).start();
     }
-    static void update(TextView t,String next){
-        if(next.contentEquals(t.getText()))return;
-        t.animate().cancel();t.setText(next);
-        if(ValueAnimator.areAnimatorsEnabled()){
-            t.setAlpha(.45f);t.animate().alpha(1).setDuration(155).setInterpolator(EASE).start();
+    static void present(FrameLayout stage,View next,boolean navigate,boolean returning,float dp){
+        View previous=stage.getChildCount()>0?stage.getChildAt(stage.getChildCount()-1):null;
+        for(int i=stage.getChildCount()-1;i>=0;i--){
+            View v=stage.getChildAt(i);v.animate().cancel();
+            if(v!=previous)stage.removeView(v);
         }
+        boolean animate=previous!=null&&navigate&&ValueAnimator.areAnimatorsEnabled();
+        if(!animate)stage.removeAllViews();
+        stage.addView(next,new FrameLayout.LayoutParams(-1,-1));
+        next.requestApplyInsets();
+        if(!animate)return;
+        previous.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        next.setTranslationX(dp*(returning?-38:62));next.setScaleX(.962f);next.setScaleY(.962f);next.setAlpha(.03f);
+        previous.animate().translationX(dp*(returning?42:-28)).alpha(0).scaleX(.97f).scaleY(.97f)
+            .setDuration(285).setInterpolator(new PathInterpolator(.25f,0,.55f,1))
+            .withEndAction(()->stage.removeView(previous)).start();
+        next.animate().translationX(0).alpha(1).scaleX(1).scaleY(1).setDuration(415)
+            .setInterpolator(new PathInterpolator(.21f,.72f,.19f,1)).start();
+    }
+    static void pulse(View v){
+        if(!ValueAnimator.areAnimatorsEnabled())return;
+        v.animate().cancel();v.setScaleX(.94f);v.setScaleY(.94f);
+        v.animate().scaleX(1).scaleY(1).setInterpolator(new PathInterpolator(.2f,.95f,.33f,1.3f)).setDuration(335).start();
     }
     static final class Slider extends LinearLayout {
         final MainActivity a;final Palette.Colors c;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -37,7 +54,7 @@ final class Motion {
                     active=k;
                     for(int j=0;j<count;j++)getChildAt(j).setSelected(j==k);
                     if(animator!=null)animator.cancel();
-                    animator=ValueAnimator.ofFloat(pos,k);animator.setDuration(245);animator.setInterpolator(EASE);
+                    animator=ValueAnimator.ofFloat(pos,k);animator.setDuration(320);animator.setInterpolator(EASE);
                     animator.addUpdateListener(v->{
                         pos=(float)v.getAnimatedValue();invalidate();
                         for(int j=0;j<count;j++){

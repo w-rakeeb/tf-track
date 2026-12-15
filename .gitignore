@@ -1,0 +1,9 @@
+/work/
+/release/
+*.p12
+*.jks
+*.keystore
+*.apk
+*.local
+.idea/
+*.iml

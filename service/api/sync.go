@@ -86,6 +86,7 @@ func exchange(ctx context.Context, q request) (reply, int) {
 		return reply{}, 503
 	}
 	auth.HostKeyCallback = xssh.FixedHostKey(host)
+	auth.HostKeyAlgorithms = []string{xssh.KeyAlgoED25519}
 	fs := memfs.New()
 	repo, err := git.CloneContext(ctx, memory.NewStorage(), fs, &git.CloneOptions{
 		Auth: auth, URL: origin, Depth: 1, SingleBranch: true, ReferenceName: plumbing.NewBranchReferenceName("main"), Tags: git.NoTags,

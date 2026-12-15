@@ -12,11 +12,23 @@ Choose **Add custom field** for an extra category like Playstyle. Create its opt
 
 For Discord, type a username and choose **Fetch** to reuse a matching profile already saved on another player. For a new contact, enter the details manually or paste a Discord profile link or numeric ID. After confirmation, Fetch checks [Lanyard](https://github.com/Phineas/lanyard) and downloads an available avatar from Discord. A global username search is unavailable. Use **Add photo** to choose an image instead. The app saves a small square thumbnail with the player.
 
-## Ranked standings
+## Ranks and More
 
-Tap **Ranks**. The initial view shows Season 12. Choose another ranked season, search by Embark ID or platform alias, and use **Next** to browse additional results. The external arrow opens [Embark’s official standings](https://id.embark.games/the-finals/leaderboards/s12). In-app standings use the [Enhanced Leaderboard API](https://api.the-finals-leaderboard.com/) and can lag behind the game. Players outside the published list will not appear.
+**Ranks** starts with Season 12. Choose a season or special event, then pick the board. Switch between player and club searches using the icon at the left of the search bar. Early seasons also have platform filters. Use **Next** to page through results. The external arrow on ranked boards opens [Embark’s official standings](https://id.embark.games/the-finals/leaderboards/s12).
 
-Tap a result for platform names, club, placement, league and rank score when available. **Add to roster** or **Review rank update** opens an editable draft. Saving replaces the recorded rank and score with the draft’s values. From a saved player, **Ranks** submits that player's Embark ID to search for them.
+Open a result for platform names, club, placement and the board’s own score. **Add to roster** creates a draft. **Review rank update** lets you review ranked scores before saving. Sponsor fans, World Tour cash and other points never replace rank scores. From a saved player, **Ranks** submits their ID to the ranked board.
+
+The [Enhanced Leaderboard API](https://api.the-finals-leaderboard.com/) supplies public standings. Results can lag behind the game. A missing result means the board did not return it. It says nothing about account ownership or whether someone plays the game.
+
+- **My profile** saves an Embark ID on this phone. Open the profile to request public standings across the selected season. The pencil changes or forgets the saved ID. This does not log into Embark. Team and card entries remain separate.
+- **Players** accepts a name, platform alias or full ID. **Clubs** searches by tag and groups visible members. The API publishes subsets of players. For broad searches, narrow the query or use Ranks for paging.
+- **Compare** takes two full IDs. Tap a name above the results to open a profile. A dash means no result was returned. The refresh icon reloads public data.
+- **Favorites** holds public players and clubs. Private stars in your roster are independent.
+- **Teams** saves named lineups. Choose a mode and select from your roster or enter names. The saved profile fills the first slot on new teams. Leave spare slots open or remove players before switching to a smaller mode.
+- **Card studio** shows a live preview. Choose an illustration and accent, type a nickname or ID and fill in optional fields. Delete a field’s text to omit it. **Share PNG** opens Android sharing with a 1080 × 660 image. The draft stays on your phone.
+- **Creators** includes a dated Twitch watch-time list, selected YouTube channels and links to current rankings and live streams. **Official channels** opens the game’s social accounts.
+
+Your profile ID, lineups, public favorites and card draft are device preferences. A roster backup and shared room include players and sessions only.
 
 ## Import notes
 
@@ -36,9 +48,9 @@ Use JSON for a complete migration. A text report summarizes the game total and o
 
 ## Find and review
 
-Search any part of an ID, handle, tag or note. Tap the sliders for sorting or a tag filter. Use the star above the cards to show favorites. **Settings → Share current list** respects the current filters. Review the names and notes before sending.
+Search any part of an ID, handle, tag or note. Tap the sliders to combine text, starred status and filters. Select several tags within one category to match any of them. A player must match each category you use. The apply button counts matching players. Use the star above the cards to show favorites. **Settings → Share current list** respects the current filters. Review the names and notes before sending.
 
-Open a profile to copy the exact ID, edit details, star it or preview a PNG card. Notes are excluded by default. The preview shows the tags and contact information you will send. Use **Share image** to choose a destination in Android. **Log games** adds one dated session. Tap a session on the player page to read or remove it. **History** shows sessions across players.
+Open a profile to copy the exact ID, edit details, star it or preview a PNG card. Notes are excluded by default. The preview shows the tags and contact information you will send. Use **Share image** to choose a destination in Android. **Log games** adds one dated session with a game mode. Older entries remain under Unspecified. Apply a game mode under History to see only sessions in that mode. Tap a session on the player page to read or remove it. **History** shows sessions across players.
 
 ## Save and restore
 

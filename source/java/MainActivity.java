@@ -25,7 +25,7 @@ public final class MainActivity extends Activity {
     Palette.Colors c;
     int theme,page,tab,mode,sort,limit=36,scrollHome;
     boolean dark,star,foreground,syncing,dirty;
-    String query="",focusId="",filter="",room="",syncState="";
+    String query="",focusId="",room="",syncState="";
     LinearLayout root,body,list;ScrollView scroller;Dialog sheet;
     Player draft;Roster data;
     Typeface arena,family;
@@ -35,15 +35,18 @@ public final class MainActivity extends Activity {
     final String[] typeNames={"Geist","Inter","Cal Sans","Manrope","Outfit","Space Grotesk"};
     final android.util.LruCache<String,Bitmap> photos=new android.util.LruCache<>(30);
     final Board board=new Board(this);
+    final Hub hub=new Hub(this);
+    final Filters filters=new Filters(this);
+    boolean boardFromMore;
     boolean editingRank;
     String rankOrigin="";
-    static final String VERSION="1.1.1";
+    static final String VERSION="1.2.0";
     final Handler main=new Handler(Looper.getMainLooper());
     final Runnable auto=()->sync(false);
     final LinkedHashMap<String,EditText> inputs=new LinkedHashMap<>();
     final int[] medals={R.drawable.bronze,R.drawable.silver,R.drawable.gold,R.drawable.platinum,R.drawable.diamond,R.drawable.ruby};
-    static final String[] sorts={"Recently updated","Embark ID","Most games","Rank points"};
-    static final String[] pages={"Roster","New player","Player","Settings","Appearance","Storage & sync","About","Field guide","Leaderboard"};
+    static final String[] sorts={"Recently updated","Embark ID","Most games","Rank score","Highest league","Fewest games","Last played"};
+    static final String[] pages={"Roster","New player","Player","Settings","Appearance","Storage & sync","About","Field guide","Leaderboard","More"};
     @Override public void onCreate(Bundle state){
         super.onCreate(state);getWindow().getDecorView();
         prefs=getSharedPreferences("track",MODE_PRIVATE);
@@ -57,7 +60,9 @@ public final class MainActivity extends Activity {
             tab=state.getInt("tab");page=state.getInt("page");focusId=state.getString("id","");
             board.query=state.getString("rankTerm","");board.offset=state.getInt("rankOffset");board.season=state.getInt("season",12);
             board.fromProfile=state.getBoolean("fromProfile");editingRank=state.getBoolean("editingRank");rankOrigin=state.getString("rankOrigin","");
-            query=state.getString("query","");filter=state.getString("filter","");star=state.getBoolean("star");
+            filters.restore(state);hub.restore(state);boardFromMore=state.getBoolean("boardFromMore");
+            board.mode=state.getString("boardMode","");board.platform=state.getString("platform","crossplay");board.club=state.getBoolean("club");
+            query=state.getString("query","");star=state.getBoolean("star");
             if(page==1){
                 draft=Player.parse(new JSONObject(state.getString("draft")));draft.put("tag",state.getString("tag",""));
             }
@@ -70,7 +75,9 @@ public final class MainActivity extends Activity {
         super.onSaveInstanceState(b);capture();b.putInt("page",page);b.putInt("tab",tab);b.putString("id",focusId);
         b.putString("rankTerm",page==8&&board.input!=null?value(board.input):board.query);b.putInt("season",board.season);b.putInt("rankOffset",board.offset);
         b.putBoolean("fromProfile",board.fromProfile);b.putBoolean("editingRank",editingRank);b.putString("rankOrigin",rankOrigin);
-        b.putString("query",query);b.putString("filter",filter);b.putBoolean("star",star);b.putInt("y",scroller.getScrollY());
+        filters.store(b);hub.store(b);b.putBoolean("boardFromMore",boardFromMore);
+        b.putString("boardMode",board.mode);b.putString("platform",board.platform);b.putBoolean("club",board.club);
+        b.putString("query",query);b.putBoolean("star",star);b.putInt("y",scroller.getScrollY());
         if(draft!=null)try{Player x=draft.copy();b.putString("tag",x.tag());if(x.tag().isEmpty())x.put("tag","_");b.putString("draft",x.json().toString());}catch(Exception ignored){}
     }
     @Override protected void onResume(){super.onResume();foreground=true;schedule(900);}
@@ -84,12 +91,13 @@ public final class MainActivity extends Activity {
                 confirm("Discard changes?","Your edits haven’t been saved.","Discard",this::leaveEditor);return;
             }
             leaveEditor();
-        }else if(page==8)go(board.fromProfile?2:0);else if(page>3)go(3);
+        }else if(page==9)hub.back();else if(page==8)go(board.fromProfile?2:boardFromMore?9:0);else if(page>3)go(3);
+        else if(page==3&&hub.settingsOrigin){hub.settingsOrigin=false;hub.home();}
         else if(page!=0)go(0);
-        else if(tab!=0||!query.isEmpty()||star||!filter.isEmpty()){reset();render(false);}
+        else if(tab!=0||!query.isEmpty()||star||filters.active()){reset();render(false);}
         else finish();
     }
-    void reset(){query="";star=false;filter="";tab=0;limit=36;scrollHome=0;}
+    void reset(){query="";star=false;filters.clear();tab=0;limit=36;scrollHome=0;}
     void leaveEditor(){
         draft=null;
         if(editingRank){editingRank=false;focusId=rankOrigin;go(8);}else go(focusId.isEmpty()?0:2);
@@ -168,10 +176,14 @@ public final class MainActivity extends Activity {
     }
     void description(LinearLayout l,String s){TextView t=text(s,13,420,c.muted);pad(t,4,10);l.addView(t);}
     LinearLayout row(LinearLayout l,Glyph.Mark m,String title,String detail,Glyph.Mark end,Runnable click){
+        return row(l,m,title,detail,end,click,null);
+    }
+    LinearLayout row(LinearLayout l,Glyph.Mark m,String title,String detail,Glyph.Mark end,Runnable click,View badge){
         LinearLayout r=box(true);pad(r,15,14);r.setMinimumHeight(d(56));
-        if(m!=null){r.addView(icon(m,m==DISCORD?(dark?0xff99a5ff:0xff4954cc):c.signal,21));gap(r,13);}
+        if(m!=null){r.addView(icon(m,m==DISCORD?(dark?0xff99a5ff:0xff4954cc):m==TWITCH?(dark?0xffbc98ff:0xff772ce8):c.signal,21));gap(r,13);}
         LinearLayout labels=box(false);TextView main=text(title,16,550,c.ink);
         main.setMaxLines(2);main.setEllipsize(TextUtils.TruncateAt.END);labels.addView(main);
+        if(badge!=null){space(labels,6);labels.addView(badge,lp(H,H));}
         if(detail!=null&&!detail.isEmpty()){space(labels,4);TextView t=text(detail,13,430,c.muted);t.setMaxLines(3);t.setEllipsize(TextUtils.TruncateAt.END);labels.addView(t);r.setTag(t);}
         r.addView(labels,weight());
         if(end!=null){gap(r,8);r.addView(icon(end,end==CHECK?c.signal:c.muted,19));}
@@ -203,6 +215,26 @@ public final class MainActivity extends Activity {
         WindowManager.LayoutParams p=w.getAttributes();p.width=Math.min(d(520),getResources().getDisplayMetrics().widthPixels-d(22));
         p.height=H;p.y=d(12);p.dimAmount=.58f;w.setAttributes(p);Motion.enter(w.getDecorView(),d(36));
     }
+    // A second sheet would dismiss the parent form and lose unsaved edits.
+    void inlineChoice(LinearLayout parent,Glyph.Mark icon,String title,String[] labels,int selected,java.util.function.IntPredicate change){
+        int[] current={selected};
+        LinearLayout row=row(parent,icon,title,labels[selected],CHEVRON,null);
+        LinearLayout menu=box(false);parent.addView(menu);menu.setVisibility(View.GONE);
+        ImageView arrow=(ImageView)row.getChildAt(row.getChildCount()-1);
+        touch(row,c.raised,12,0,()->{
+            if(menu.getVisibility()==View.VISIBLE){menu.setVisibility(View.GONE);arrow.animate().rotation(0).start();return;}
+            keyboardOff();menu.removeAllViews();menu.setVisibility(View.VISIBLE);arrow.animate().rotation(90).start();
+            for(int i=0;i<labels.length;i++){
+                int k=i;LinearLayout choice=row(menu,null,labels[k],null,k==current[0]?CHECK:null,()->{
+                    if(!change.test(k))return;
+                    current[0]=k;((TextView)row.getTag()).setText(labels[k]);menu.setVisibility(View.GONE);
+                    arrow.animate().rotation(0).start();Motion.pulse(row);
+                });
+                pad(choice,15,7);choice.setMinimumHeight(d(45));
+            }
+            Motion.enter(menu,d(8));
+        });
+    }
     void choice(String title,String[] options,int selected,IntConsumer change){
         LinearLayout l=panel(title);
         for(int i=0;i<options.length;i++){
@@ -216,7 +248,7 @@ public final class MainActivity extends Activity {
     }
 
     void render(boolean retain){
-        keyboardOff();int y=retain&&scroller!=null?scroller.getScrollY():0;
+        hub.explorer.generation++;keyboardOff();int y=retain&&scroller!=null?scroller.getScrollY():0;
         inputs.clear();theme=prefs.getInt("font",0);
         family=getResources().getFont(typeIds[theme]);
         int lightMode=prefs.getInt("mode",2);dark=lightMode==2||lightMode==0&&(getResources().getConfiguration().uiMode&48)==32;
@@ -230,7 +262,7 @@ public final class MainActivity extends Activity {
         getWindow().setBackgroundDrawable(new ColorDrawable(c.background));
         if(Build.VERSION.SDK_INT>=30){
             int light=WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS|WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
-            getWindow().getInsetsController().setSystemBarsAppearance(dark?0:light,light);
+            if(getWindow().getInsetsController()!=null)getWindow().getInsetsController().setSystemBarsAppearance(dark?0:light,light);
         }
         else{
             getWindow().setStatusBarColor(c.background);getWindow().setNavigationBarColor(c.background);
@@ -246,10 +278,12 @@ public final class MainActivity extends Activity {
             header.addView(logo,lp(d(36),d(36)));gap(header,10);
             header.addView(title("TF TRACK",26,c.ink),weight());
             header.addView(tool(CLOUD,"Storage and sync",()->go(5)));
-            header.addView(tool(SETTINGS,"Settings",()->go(3)));
+            header.addView(tool(SETTINGS,"Settings",()->{hub.settingsOrigin=false;go(3);}));
         }else{
             header.addView(tool(BACK,"Back",this::back));
-            header.addView(text(page==1&&data.all.containsKey(draft.id)?"Edit player":pages[page],21,720,c.ink),weight());
+            header.addView(text(page==1&&data.all.containsKey(draft.id)?"Edit player":page==9?hub.title():pages[page],21,720,c.ink),weight());
+            if(page==8)header.addView(tool(APPS,"Explore players, clubs and more",()->hub.home()));
+            if(page==9)hub.actions(header);
             if(page==2){header.addView(tool(SHARE,"Share player",()->shareImage(data.all.get(focusId))));header.addView(tool(EDIT,"Edit player",()->edit(data.all.get(focusId))));}
             if(page==1){TextView done=center("Save",16,700,c.signal);pad(done,15,12);touch(done,c.wash,12,0,this::commit);header.addView(done);}
         }
@@ -258,7 +292,8 @@ public final class MainActivity extends Activity {
         body=box(false);body.setPadding(d(15),d(5),d(15),d(24));scroller.addView(body,new ScrollView.LayoutParams(W,H));
         root.addView(scroller,new LinearLayout.LayoutParams(W,0,1));
         if(page==0)home();else if(page==1)editor();else if(page==2)profile(data.all.get(focusId));
-        else if(page==3)settings();else if(page==4)appearance();else if(page==5)storage();else if(page==6)about();else if(page==8)board.render();else guide();
+        else if(page==3)settings();else if(page==4)appearance();else if(page==5)storage();else if(page==6)about();else if(page==8)board.render();else if(page==9)hub.render();else guide();
+        if(page==0||page==8&&!board.fromProfile||page==9&&hub.screen==0)navigation();
         Motion.present(stage,root,page!=lastPage,page<lastPage,d(1));lastPage=page;root.requestFocus();
         if(y>0)scroller.post(()->scroller.scrollTo(0,y));
 
@@ -277,7 +312,7 @@ public final class MainActivity extends Activity {
         frame.addView(fade,new FrameLayout.LayoutParams(W,W));
         LinearLayout label=box(false);label.setGravity(Gravity.CENTER_VERTICAL);label.setPadding(d(16),d(6),d(4),d(6));
         TextView eyebrow=text(profile?"CONTESTANT":"THE FINALS",11,800,0xffffe0e6);eyebrow.setLetterSpacing(.16f);label.addView(eyebrow);
-        TextView head=title(heading,profile?32:42,Color.WHITE);single(head);head.setAutoSizeTextTypeUniformWithConfiguration(16,profile?32:42,1,2);
+        TextView head=title(heading,profile?32:42,Color.WHITE);single(head);head.setHorizontallyScrolling(false);head.setAutoSizeTextTypeUniformWithConfiguration(16,profile?32:42,1,2);
         label.addView(head,lp(W,d(profile?44:51)));space(label,3);
         TextView sub=text(subtitle,13,600,Color.WHITE);single(sub);label.addView(sub);
         frame.addView(label,new FrameLayout.LayoutParams(d(199),W));return frame;
@@ -298,7 +333,7 @@ public final class MainActivity extends Activity {
             public void afterTextChanged(Editable s){}
         });
         LinearLayout bar=box(true);
-        TextView all=text(star?"Starred":filter.isEmpty()?tab==1?"Latest sessions":sorts[sort]:filter,14,650,c.ink);single(all);
+        TextView all=text(filters.active()?"Filters  ·  "+filters.count():star?"Starred":tab==1?"Latest sessions":sorts[sort],14,650,c.ink);single(all);
         touch(all,0,8,0,this::filters);all.setMinHeight(d(46));bar.addView(all,weight());
         Glyph.Mark[] icons={star?SAVED:STAR,CARDS,APPS,LIST};
         String[] actions={"Starred only","Cards","Grid","List"};
@@ -315,49 +350,41 @@ public final class MainActivity extends Activity {
         }
         bar.setMinimumHeight(d(54));
         body.addView(bar);list=box(false);body.addView(list);refresh();
-        LinearLayout nav=box(true);pad(nav,10,9);nav.setBackground(shape(c.surface,0,0));
-        String[] titles={"Roster","History","Ranks"};
-        Glyph.Mark[] glyphs={TEAM,CLOCK,TROPHY};
-        for(int i=0;i<3;i++){
-            int k=i;int color=tab==i?c.signal:c.muted;
+    }
+    void navigation(){
+        LinearLayout nav=box(true);pad(nav,8,7);nav.setBackground(shape(c.surface,0,0));
+        String[] titles={"Roster","History","Ranks","More"};
+        Glyph.Mark[] glyphs={TEAM,CLOCK,TROPHY,APPS};
+        int active=page==8?2:page==9?3:tab;
+        for(int i=0;i<4;i++){
+            int k=i;int color=active==i?c.signal:c.muted;
             LinearLayout b=box(false);b.setGravity(Gravity.CENTER);b.addView(icon(glyphs[i],color,22));space(b,3);
-            b.addView(center(titles[i],12,660,color));b.setMinimumHeight(d(50));
+            TextView label=center(titles[i],12,650,color);b.addView(label);b.setMinimumHeight(d(51));b.setSelected(i==active);
             touch(b,0,10,0,()->{
-                if(k==2){board.open("",false);return;}
-                if(tab!=k){tab=k;limit=36;render(false);Motion.enter(body,d(14));}else scroller.smoothScrollTo(0,0);
+                if(active==k){scroller.smoothScrollTo(0,0);return;}
+                if(k==3){hub.home();return;}if(k==2){board.open("",false);return;}
+                tab=k;limit=36;scrollHome=0;go(0);Motion.enter(body,d(14));
             });nav.addView(b,weight());
         }
-        gap(nav,5);TextView add=button("Add",PLUS,true,()->edit(null));add.setContentDescription("Add player");
-        nav.addView(add,lp(d(94),H));root.addView(nav);
+        gap(nav,5);ImageView add=icon(PLUS,c.onAccent,48);pad(add,11,11);add.setContentDescription("Add player");
+        touch(add,c.accent,15,0,()->edit(null));nav.addView(add);gap(nav,4);root.addView(nav);
     }
-    void filters(){
-        LinearLayout l=panel("Filter roster");
-        if(tab==0)row(l,LIST,"Sort by",sorts[sort],CHEVRON,()->choice("Sort by",sorts,sort,k->{sort=k;prefs.edit().putInt("sort",k).apply();render(true);}));
-        LinkedHashSet<String> options=new LinkedHashSet<>();for(Player p:data.active())for(int i:new int[]{6,3,0,1,2,4,5})options.addAll(p.tags(i));
-        if(!options.isEmpty()){
-            description(l,"Show players with this tag");Flow flow=new Flow();l.addView(flow);
-            for(String option:options)flow.addView(chip(option,option.equals(filter),()->{filter=option.equals(filter)?"":option;close();render(true);}));
-        }
-        space(l,14);l.addView(button("Clear filters",REFRESH,false,()->{star=false;query="";filter="";close();render(false);}));show();
-    }
+    void filters(){filters.open();}
     ArrayList<Player> matches(){
         ArrayList<Player> rows=data.active();
         String q=query.trim().toLowerCase(Locale.ROOT).replaceFirst("^@","");
         rows.removeIf(p->star&&!p.favorite()||!q.isEmpty()&&!p.matches(q)
-            ||!filter.isEmpty()&&!has(p,filter));
-        rows.sort((a,b)->sort==1?a.tag().compareToIgnoreCase(b.tag()):sort==2?Integer.compare(b.games(),a.games()):
-            sort==3?Integer.compare(number(b.get("points")),number(a.get("points"))):Long.compare(b.time(),a.time()));
-        return rows;
+            ||!filters.include(p));
+        rows.sort((a,b)->Filters.order(a,b,sort));return rows;
     }
-    boolean has(Player p,String tag){for(int i=0;i<7;i++)if(p.tags(i).contains(tag))return true;return false;}
     void refresh(){
         if(list==null)return;list.removeAllViews();
         ArrayList<Player> rows=matches();
         if(tab==1){
             TreeMap<String,Player> timeline=new TreeMap<>(Collections.reverseOrder());
-            for(Player p:rows)for(String k:p.logs())timeline.put(k,p);
+            for(Player p:rows)for(String k:p.logs())if(filters.session(p.get(k)))timeline.put(k,p);
             int n=0;for(String k:timeline.keySet()){if(++n>limit)break;historyRow(list,timeline.get(k),k,true);}
-            if(n==0)empty("No sessions yet","Open a player and tap Log games to record a session.");more(timeline.size());return;
+            if(n==0){if(filters.active()||star||!query.isEmpty()){empty("No matching sessions","Try another mode or keyword.");list.addView(button("Clear filters",REFRESH,false,()->{reset();tab=1;render(false);}));}else empty("No sessions yet","Open a player and tap Log games to record a session.");}more(timeline.size());return;
         }
         if(rows.isEmpty()){
             if(data.active().isEmpty()){
@@ -645,25 +672,32 @@ public final class MainActivity extends Activity {
     String date(long millis){return DateTimeFormatter.ofPattern("MMM d, yyyy  ·  HH:mm",Locale.getDefault()).format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));}
     void historyRow(LinearLayout parent,Player p,String k,boolean timeline){
         String[] parts=p.get(k).split(SEP,2);
-        String note=(parts.length>1?parts[1]+"\n":"")+date(Long.parseLong(k.split(":")[1]));
+        String sessionMode=Filters.mode(p.get(k));
+        boolean labeled=!sessionMode.equals("Unspecified");
+        String details=parts.length>1?parts[1]:"";
+        if(labeled)details=details.substring(sessionMode.length()+2).trim();
+        String note=(details.isEmpty()?"":details+"\n")+date(Long.parseLong(k.split(":")[1]));
         String games=parts[0]+(parts[0].equals("1")?" game":" games");
-        LinearLayout r=row(card(parent),CALENDAR,timeline?p.tag()+"  /  "+games:games,note,timeline?CHEVRON:MORE,()->{
+        row(card(parent),CALENDAR,timeline?p.tag()+"  /  "+games:games,note,timeline?CHEVRON:MORE,()->{
             if(timeline)view(p);else{
-                LinearLayout l=panel(games);description(l,note);
+                LinearLayout l=panel(games);if(labeled)l.addView(tag(sessionMode,1),lp(H,H));description(l,note);
                 row(l,TRASH,"Remove session",null,null,()->confirm("Remove session?",games+" will be subtracted from the total.","Remove",()->{
                     Player x=p.copy();x.put(k,"");save(x);render(true);
                 }));show();
             }
-        });space(parent,8);
+        },labeled?tag(sessionMode,1):null);
+        space(parent,8);
     }
     void log(Player p){
         LinearLayout l=panel("Log games");
+        int[] chosen={Math.max(0,Arrays.asList(Stats.MODES).indexOf(prefs.getString("gameMode",Stats.MODES[0])))};
+        inlineChoice(l,TROPHY,"Game mode",Stats.MODES,chosen[0],i->{chosen[0]=i;return true;});space(l,10);
         EditText count=input("Number of games","1",InputType.TYPE_CLASS_NUMBER,4);count.setBackground(shape(c.raised,11,0));count.selectAll();l.addView(count);space(l,9);
         EditText note=input("Session notes","",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE,600);note.setBackground(shape(c.raised,11,0));l.addView(note);space(l,14);
         ZonedDateTime[] when={ZonedDateTime.now()};
         TextView date=button(date(System.currentTimeMillis()),CALENDAR,false,()->{});
         date.setOnClickListener(v->{LocalDate today=when[0].toLocalDate();
-            DatePickerDialog dialog=new DatePickerDialog(this,dialogStyle(),(picker,y,m,d)->{
+            DatePickerDialog dialog=new DatePickerDialog(this,dialogStyle(),(datePicker,y,m,d)->{
                 when[0]=ZonedDateTime.of(LocalDate.of(y,m+1,d),when[0].toLocalTime(),ZoneId.systemDefault());
                 date.setText(date(when[0].toInstant().toEpochMilli()));
             },today.getYear(),today.getMonthValue()-1,today.getDayOfMonth());dialog.getDatePicker().setMaxDate(System.currentTimeMillis());dialog.getDatePicker().setMinDate(1000000000000L);dialog.show();
@@ -671,7 +705,7 @@ public final class MainActivity extends Activity {
         l.addView(date);space(l,12);
         l.addView(button("Save session",CHECK,true,()->{
             int n=number(value(count));if(n<1){count.setError("Enter a positive number");return;}
-            Player x=p.copy();x.put("log:"+when[0].toInstant().toEpochMilli()+":"+UUID.randomUUID(),n+SEP+value(note));save(x);close();render(true);
+            String game=Stats.MODES[chosen[0]];prefs.edit().putString("gameMode",game).apply();Player x=p.copy();x.put("log:"+when[0].toInstant().toEpochMilli()+":"+UUID.randomUUID(),n+SEP+"["+game+"]"+(value(note).isEmpty()?"":" "+value(note)));save(x);close();render(true);
         }));show();
     }
     LinearLayout summary(Player p){
@@ -763,7 +797,11 @@ public final class MainActivity extends Activity {
         }
         description(l,"Review names, ratings and tags before sharing.");
         l.addView(button("Share image",SHARE,true,()->{
-            close();Bitmap image=bitmap[0];new Thread(()->{
+            close();sendImage(bitmap[0]);
+        }));show();
+    }
+    void sendImage(Bitmap image){
+        new Thread(()->{
                 try{
                     File dir=getCacheDir();File[] files=dir.listFiles();
                     if(files!=null)for(File f:files)if(f.getName().startsWith("tf-")&&f.getName().endsWith(".png")&&System.currentTimeMillis()-f.lastModified()>86400000L)f.delete();
@@ -778,7 +816,6 @@ public final class MainActivity extends Activity {
                     });
                 }catch(Exception e){main.post(()->message("Couldn’t create card"));}
             }).start();
-        }));show();
     }
     void settings(){
         LinearLayout l=card(body);
@@ -846,9 +883,12 @@ public final class MainActivity extends Activity {
             {"Bring over notes","Paste blocks that start with Embark ID. Use one labeled field per line. Existing IDs are skipped."},
             {"Find teammates","Search names, usernames and notes. Tap the sliders for tags and sorting. The star narrows the list to favorites."},
             {"Custom fields","Open a rating to select several tags. Hold a custom tag to remove it. Add a custom field for your own categories."},
+            {"More","Find players and clubs, compare results or save favorites. Set your public Embark ID under My profile. It does not verify account ownership."},
+            {"Teams & cards","Build lineups by game mode and design a PNG identity card. Teams, card designs, favorites and your own ID stay on this device."},
+            {"Filters","Select tags in multiple categories. A player needs a match in each selected category. The game-mode filter also narrows session history."},
             {"Leaderboard","Open Ranks to search the published crossplay standings. Tap a result to review or save it. Only players in the published rankings appear."},
             {"Player cards","Share from the player page to preview a PNG. Personal notes stay hidden unless you include them."},
-            {"Games & history","Prior games sets a starting count. Log games adds dated sessions. Tap a session on the player page to read or remove it."},
+            {"Games & history","Prior games sets a starting count. In Log games, pick a mode and date. Older entries are Unspecified. Tap a session on a player’s page to read or remove it."},
             {"Discord","Enter a username and photo manually, or use Fetch with a profile link or ID. Only participating Lanyard profiles can be retrieved."},
             {"Move devices","Back up to a JSON file. Restore merges by record and keeps newer changes. Treat backup files and shared text as private."},
             {"Shared roster","Use the same private room code on each device. Sync merges the local roster, including notes and session history. While open it checks every 30 seconds. Latest edit to a field wins. Disconnect keeps a local copy."}
@@ -992,7 +1032,7 @@ public final class MainActivity extends Activity {
                         }
                     }else dirty=true;
                     syncState="Synced  ·  "+LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
-                    if(page==0&&changed&&getCurrentFocus() instanceof EditText)refresh();else if((page==5||changed&&page!=1&&page!=8)&&(sheet==null||!sheet.isShowing()))render(true);
+                    if(page==0&&changed&&getCurrentFocus() instanceof EditText)refresh();else if((page==5||changed&&page!=1&&page!=8&&page!=9)&&(sheet==null||!sheet.isShowing()))render(true);
                     if(manual)message("Roster synced");schedule(dirty?1500:30000);
                 });
             }catch(Exception err){

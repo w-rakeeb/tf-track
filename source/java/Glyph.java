@@ -10,7 +10,7 @@ import android.graphics.drawable.Drawable;
 
 final class Glyph extends Drawable {
     enum Mark { PHONE, CLOCK, PLUS, CALENDAR, NOTE, PERSON, PAUSE, PLAY, BELL,  ACTIVITY, APPS, SYSTEM, DISABLED, SEARCH, CLOSE, REFRESH, BATTERY, CHEVRON,
-        BACK, PRESET, SELECT, CHECK, SQUARE, MORE, LINK, STOP, SLIDERS, RESTORE, TRASH, OPEN, PALETTE, SETTINGS, INFO, MOON, COPY, TROPHY, DISCORD, STAR, SAVED, EDIT, LIST, CARDS, TEAM, SHARE, CLOUD, GITHUB }
+        BACK, PRESET, SELECT, CHECK, SQUARE, MORE, LINK, STOP, SLIDERS, RESTORE, TRASH, OPEN, PALETTE, SETTINGS, INFO, MOON, COPY, TROPHY, DISCORD, STAR, SAVED, EDIT, LIST, CARDS, TEAM, SHARE, CLOUD, GITHUB, TWITCH, VIDEO }
 
     private final Mark mark;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -30,6 +30,12 @@ final class Glyph extends Drawable {
         canvas.translate(bounds.left, bounds.top);
         canvas.scale(bounds.width()/24f, bounds.height()/24f);
         switch (mark) {
+            case TWITCH:
+                line(canvas,3,2,22,2,22,14,16,20,11,20,7,23,7,20,3,20,3,2);
+                line(canvas,11,7,11,12);line(canvas,16,7,16,12);break;
+            case VIDEO:
+                box(canvas,2,5,22,19,4);paint.setStyle(Paint.Style.FILL);
+                line(canvas,10,8.5f,16,12,10,15.5f,10,8.5f);break;
             case STAR:case SAVED:
                 if(mark==Mark.SAVED)paint.setStyle(Paint.Style.FILL);
                 line(canvas,12,2,15,8.4f,22,9.3f,17,14.1f,18.3f,21,12,17.6f,5.7f,21,7,14.1f,2,9.3f,9,8.4f,12,2); break;

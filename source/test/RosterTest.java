@@ -30,6 +30,26 @@ public class RosterTest {
         String code="0123456789abcdef0123456789abcdef";String sealed=Cloud.seal(code,c.encode());
         assert Cloud.unseal(code,sealed).equals(c.encode());
         rejected=false;try{Cloud.unseal(code+"1",sealed);}catch(Exception e){rejected=true;}assert rejected;
+        Teams.Team team=new Teams.Team();assert team.add("Alpha");assert !team.add("aLpHa");
+        assert team.add("Beta")&&team.add("Gamma")&&!team.add("Delta");assert !team.change(7);
+        assert team.change(4)&&team.add("Delta")&&team.add("Five")&&!team.change(0);
+        Teams.Team restored=new Teams.Team(new org.json.JSONArray(team.array().toString()));
+        assert restored.members.equals(team.members)&&restored.capacity()==5;
+        assert Stats.MODES.length==Stats.SIZES.length;
+        assert Stats.path(12,"quickcash","steam").endsWith("/s12quickcash/crossplay");
+        assert Stats.path(2,"","psn").endsWith("/s2/psn");
+        assert Stats.path(0,"cb1","crossplay").endsWith("leaderboard/cb1");
+        assert Stats.path(0,"ce48","crossplay").endsWith("/community-event/ce48");
+        assert Stats.metric(new org.json.JSONObject().put("cashouts",4294967295L),false).equals("$4,294,967,295");
+        assert Explorer.exact("Demo#0235")&&!Explorer.exact("Demo#23");
+        assert Explorer.clean("[TEAM]").equals("TEAM");
+        Player test=roundtrip.copy();test.put("log:1722222222222:22222222-2222-2222-2222-222222222222","3\n[Quick Cash] bridge");
+        assert Filters.mode("1\nLegacy session").equals("Unspecified")&&test.matches("bridge");
+        java.util.Map<String,java.util.Set<String>> criteria=new java.util.HashMap<>();
+        criteria.put("extra:Playstyle",java.util.Set.of("Support","Other"));criteria.put("sessions",java.util.Set.of("Quick Cash"));
+        assert Filters.includes(test,criteria)&&!Filters.includes(roundtrip,criteria);
+        criteria.put("rank",java.util.Set.of("Ruby"));assert !Filters.includes(test,criteria);
+        System.out.println("PASS  Team slots, game modes, leaderboard paths and scores, combined tags and history");
         System.out.println("PASS  Import, deduplication, profile edits, history, merge, deletion, validation and authenticated encryption");
     }
 }

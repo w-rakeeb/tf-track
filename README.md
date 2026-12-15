@@ -1,21 +1,22 @@
 # TF TRACK
 
-An Android roster, ranked leaderboard and session journal for **THE FINALS**. Find a teammate by Embark ID, remember how they played, and pick up where you left off.
+An Android roster, team planner and leaderboard companion for **THE FINALS**. Find a teammate by Embark ID, remember how they played, and pick up where you left off.
 
 [**Download signed APK**](https://github.com/w-rakeeb/tf-track/releases/latest)　·　[Field guide](docs/GUIDE.md)　·　[Build & sync](docs/DEVELOPMENT.md)　·　[Credits](docs/CREDITS.md)　·　[Roadmap](docs/CHECKPOINT.md)
 
 <p>
   <img src="docs/roster.png" width="31%" alt="Roster cards with league emblems and ratings" />
-  <img src="docs/appearance.png" width="31%" alt="Accent and font picker" />
-  <img src="docs/player.png" width="31%" alt="Player details, ratings and game count" />
+  <img src="docs/more.png" width="31%" alt="Profile, teams, players, clubs, comparisons and favorites" />
+  <img src="docs/studio.png" width="31%" alt="Identity card preview and design controls" />
 </p>
 
 ### Play together
 
+- **More** · Save a local profile, explore clubs, compare two contestants and favorite public IDs. Build a team by game mode, make a custom identity card or find creators and official channels.
 - **Rankings** · Search the [Enhanced Leaderboard](https://the-finals-leaderboard.com/) and review a player’s league and score before adding them. Compare with [Embark’s standings](https://id.embark.games/the-finals/leaderboards/s12).
 - **Capture** an Embark ID, Discord details, callouts, builds, experience, league, points and notes. Choose multiple tags, hold to remove custom suggestions and add your own fields.
-- **Find** players by name, rating or build. Star teammates and switch between cards, grid and compact rows.
-- **Remember** each session with a date, number of games and a note.
+- **Find** players by combining keyword, multi-select tags, custom fields and session mode. Star teammates and switch between cards, grid and compact rows.
+- **Remember** each session with a date, mode, number of games and a note.
 - **Move** your roster with a local JSON backup or an encrypted shared room. Share a PNG player card with optional notes or send a filtered list as text.
 - **Personalize** the interface with six accents, six typefaces and light, dark or system mode.
 
@@ -23,7 +24,7 @@ An Android roster, ranked leaderboard and session journal for **THE FINALS**. Fi
 
 Public downloads require no GitHub account. Your roster stays local until you join a private room. Shared storage is invite-only. The only Android permission is internet access. Shared rosters use a separate private GitHub repository. Room codes, player data and signing material are excluded from this project. Screenshots use fictional profiles.
 
-The leaderboard receives submitted searches. Discord Fetch can reuse locally saved profiles by username. Online lookup sends an ID to Lanyard after confirmation and may download an avatar from Discord. It only works for participating profiles.
+The leaderboard receives submitted searches and the saved ID when you open My profile. Local IDs do not prove account ownership. Lineups, card drafts and leaderboard favorites stay on the device. Discord Fetch can reuse locally saved profiles by username. Online lookup sends an ID to Lanyard after confirmation and may download an avatar from Discord. It only works for participating profiles.
 
 [Preview a shared player card](docs/card.png) · [Open the player editor](docs/editor.png)
 

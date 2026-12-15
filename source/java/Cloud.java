@@ -11,6 +11,16 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 final class Cloud {
     static final String HOST="https://tf-track.vercel.app";
     static final String REPO="https://github.com/w-rakeeb/tf-track";
+    static String latestVersion()throws Exception{
+        try{
+            JSONObject r=request("https://api.github.com/repos/w-rakeeb/tf-track/releases/latest",null);
+            String tag=r.getString("tag_name").replaceFirst("^v","");
+            if(tag.matches("[0-9]+\\.[0-9]+\\.[0-9]+"))return tag;
+        }catch(Exception unavailable){
+            // Shared networks can exhaust GitHub's anonymous API allowance.
+        }
+        return request(HOST+"/version.json",null).getString("version");
+    }
     static boolean newer(String latest,String installed){
         if(!latest.matches("[0-9]+\\.[0-9]+\\.[0-9]+"))throw new IllegalArgumentException("Invalid release");
         String[] x=latest.split("\\."),y=installed.split("\\.");

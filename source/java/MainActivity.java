@@ -37,7 +37,7 @@ public final class MainActivity extends Activity {
     final Board board=new Board(this);
     boolean editingRank;
     String rankOrigin="";
-    static final String VERSION="1.1.0";
+    static final String VERSION="1.1.1";
     final Handler main=new Handler(Looper.getMainLooper());
     final Runnable auto=()->sync(false);
     final LinkedHashMap<String,EditText> inputs=new LinkedHashMap<>();
@@ -789,7 +789,7 @@ public final class MainActivity extends Activity {
         rule(l);row(l,SHARE,"Share current list",matches().size()+" players",OPEN,this::shareList);
         heading("Support");l=card(body);
         row(l,NOTE,"Field guide",null,CHEVRON,()->go(7));rule(l);
-        row(l,REFRESH,"Check for updates","TF TRACK 1.1.0",null,this::updates);rule(l);
+        row(l,REFRESH,"Check for updates","TF TRACK "+VERSION,null,this::updates);rule(l);
         row(l,GITHUB,"About TF TRACK","Created by w-rakeeb",CHEVRON,()->go(6));
     }
     void appearance(){
@@ -824,7 +824,7 @@ public final class MainActivity extends Activity {
         }
     }
     void about(){
-        body.addView(banner("TF Track","Android    /    v1.1.0",false),lp(W,d(112)));
+        body.addView(banner("TF Track","Android    /    v"+VERSION,false),lp(W,d(112)));
         space(body,12);LinearLayout l=card(body);
         row(l,PERSON,"w-rakeeb","Creator",OPEN,()->open("https://github.com/w-rakeeb"));rule(l);
         row(l,GITHUB,"GitHub","Public project and releases",OPEN,()->open(Cloud.REPO));rule(l);
@@ -855,11 +855,10 @@ public final class MainActivity extends Activity {
         }){LinearLayout l=block(item[0]);description(l,item[1]);}
     }
     void updates(){
-        message("Checking GitHub Releases…");
+        message("Checking for updates…");
         new Thread(()->{
             try{
-                JSONObject r=Cloud.request("https://api.github.com/repos/w-rakeeb/tf-track/releases/latest",null);
-                String tag=r.getString("tag_name").replaceFirst("^v","");
+                String tag=Cloud.latestVersion();
                 boolean newer=Cloud.newer(tag,VERSION);
                 String link=Cloud.REPO+"/releases/latest/download/TF-TRACK.apk";
                 main.post(()->{

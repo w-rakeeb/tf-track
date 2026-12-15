@@ -57,4 +57,4 @@ Update all linked devices to 1.1 or later before adding custom fields or photos.
 
 ## Personalize and update
 
-**Settings → Appearance** changes fonts, accent and display mode. **Check for updates** compares your installed version with the latest public GitHub release. Anyone can download the signed APK. Install over the existing version to preserve your data.
+**Settings → Appearance** changes fonts, accent and display mode. **Check for updates** compares your installed version with the latest public GitHub release. If GitHub rate-limits a network, the app uses the version file deployed from this repository. Anyone can download the signed APK. Install over the existing version to preserve your data.

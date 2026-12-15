@@ -20,13 +20,14 @@ Open a result for platform names, club, placement and the board’s own score. *
 
 The [Enhanced Leaderboard API](https://api.the-finals-leaderboard.com/) supplies public standings. Results can lag behind the game. A missing result means the board did not return it. It says nothing about account ownership or whether someone plays the game.
 
-- **My profile** saves an Embark ID on this phone. Open the profile to request public standings across the selected season. The pencil changes or forgets the saved ID. This does not log into Embark. Team and card entries remain separate.
-- **Players** accepts a name, platform alias or full ID. **Clubs** searches by tag and groups visible members. The API publishes subsets of players. For broad searches, narrow the query or use Ranks for paging.
+- **My profile** is the person icon beside Settings on the roster. Find **Storage & sync** inside Settings. My profile saves an Embark ID on this phone. Open the profile to request public standings across the selected season. The pencil changes or forgets the saved ID. This does not log into Embark. Team and card entries remain separate.
+- **Players** and **Clubs** open directly from Ranks or More. **Full leaderboard** opens the [community site](https://the-finals-leaderboard.com/) inside TF TRACK. Use its filters, open a contestant, or tap a club tag to see club rankings, individual standings, statistics and membership. The index can lag by up to four hours. The site manages its own filters and stars on this device.
+- **Season search** uses the app’s own interface. It can take the current player or club from the site. Look up published results by season here and save to TF TRACK favorites. If the full page fails to load, use this view or open the site in your browser.
 - **Compare** takes two full IDs. Tap a name above the results to open a profile. A dash means no result was returned. The refresh icon reloads public data.
 - **Favorites** holds public players and clubs. Private stars in your roster are independent.
 - **Teams** saves named lineups. Choose a mode and select from your roster or enter names. The saved profile fills the first slot on new teams. Leave spare slots open or remove players before switching to a smaller mode.
 - **Card studio** shows a live preview. Choose an illustration and accent, type a nickname or ID and fill in optional fields. Delete a field’s text to omit it. **Share PNG** opens Android sharing with a 1080 × 660 image. The draft stays on your phone.
-- **Creators** includes a dated Twitch watch-time list, selected YouTube channels and links to current rankings and live streams. **Official channels** opens the game’s social accounts.
+- **Creators** has separate Twitch and YouTube tabs, a dated Twitch watch-time list, selected channels and links to current rankings and live streams. Portraits load from Twitch and YouTube when available. **Official channels** opens the game’s social accounts.
 
 Your profile ID, lineups, public favorites and card draft are device preferences. A roster backup and shared room include players and sessions only.
 
@@ -50,7 +51,7 @@ Use JSON for a complete migration. A text report summarizes the game total and o
 
 Search any part of an ID, handle, tag or note. Tap the sliders to combine text, starred status and filters. Select several tags within one category to match any of them. A player must match each category you use. The apply button counts matching players. Use the star above the cards to show favorites. **Settings → Share current list** respects the current filters. Review the names and notes before sending.
 
-Open a profile to copy the exact ID, edit details, star it or preview a PNG card. Notes are excluded by default. The preview shows the tags and contact information you will send. Use **Share image** to choose a destination in Android. **Log games** adds one dated session with a game mode. Older entries remain under Unspecified. Apply a game mode under History to see only sessions in that mode. Tap a session on the player page to read or remove it. **History** shows sessions across players.
+Open a profile to copy the exact ID, edit details, star it or preview a PNG card. Switch between **Arena** and **After dark**. Uncheck **Discord** to leave out the display name, handle and photo. Notes are excluded by default. Review the image before sending. Use **Share image** to choose a destination in Android. **Log games** adds one dated session with a game mode. Older entries remain under Unspecified. Apply a game mode under History to see only sessions in that mode. Tap a session on the player page to read or remove it. **History** shows sessions across players.
 
 ## Save and restore
 

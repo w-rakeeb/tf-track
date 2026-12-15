@@ -8,11 +8,11 @@ TF TRACK is an independent fan utility by [w-rakeeb](https://github.com/w-rakeeb
 - Barlow Condensed, Geist, Inter, Cal Sans, Manrope, Outfit and Space Grotesk use the SIL Open Font License. Individual notices ship in [source/assets](../source/assets).
 - [Lanyard](https://github.com/Phineas/lanyard) provides optional opt-in Discord lookup. No Discord access token is used.
 
-- [Simple Icons](https://simpleicons.org/) supplied the Discord mark. The Discord brand belongs to Discord Inc.
+- [Simple Icons](https://simpleicons.org/) supplied the Discord, YouTube, Twitch, X, Instagram and TikTok marks. Each belongs to its respective owner.
 - [THE FINALS API](https://github.com/leonlarsson/the-finals-api) powers the in-app crossplay leaderboard. The official standings are available through [Embark](https://id.embark.games/the-finals/leaderboards/s12).
 
 - [Enhanced Leaderboard](https://the-finals-leaderboard.com/) inspired the palettes and public stats tools. The [OpenAPI catalog](https://api.the-finals-leaderboard.com/openapi.json) lists supported modes.
-- [TwitchMetrics](https://www.twitchmetrics.net/channels/viewership?game=THE+FINALS) supplied the December 2026 snapshot of channels by 30-day watch time. YouTube links are editorial picks.
+- [TwitchMetrics](https://www.twitchmetrics.net/channels/viewership?game=THE+FINALS) supplied the December 2026 snapshot of channels by 30-day watch time. YouTube links are editorial picks. Channel portraits are loaded from Twitch and YouTube. The embedded leaderboard pages are hosted and maintained by [Enhanced Leaderboard](https://the-finals-leaderboard.com/).
 - [Embark’s social directory](https://id.embark.games/the-finals/support/faq/120-official-social-channels) lists the official accounts.
 
 ## Artwork

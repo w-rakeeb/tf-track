@@ -13,18 +13,18 @@ An Android roster, team planner and leaderboard companion for **THE FINALS**. Fi
 ### Play together
 
 - **More** · Save a local profile, explore clubs, compare two contestants and favorite public IDs. Build a team by game mode, make a custom identity card or find creators and official channels.
-- **Rankings** · Search the [Enhanced Leaderboard](https://the-finals-leaderboard.com/) and review a player’s league and score before adding them. Compare with [Embark’s standings](https://id.embark.games/the-finals/leaderboards/s12).
+- **Rankings** · Open the full [Enhanced Leaderboard](https://the-finals-leaderboard.com/) inside Players and Clubs, or use native season search and review a player’s league and score before adding them. Compare with [Embark’s standings](https://id.embark.games/the-finals/leaderboards/s12).
 - **Capture** an Embark ID, Discord details, callouts, builds, experience, league, points and notes. Choose multiple tags, hold to remove custom suggestions and add your own fields.
 - **Find** players by combining keyword, multi-select tags, custom fields and session mode. Star teammates and switch between cards, grid and compact rows.
 - **Remember** each session with a date, mode, number of games and a note.
-- **Move** your roster with a local JSON backup or an encrypted shared room. Share a PNG player card with optional notes or send a filtered list as text.
+- **Move** your roster with a local JSON backup or an encrypted shared room. Share an Arena or After dark PNG card with optional Discord details and notes or send a filtered list as text.
 - **Personalize** the interface with six accents, six typefaces and light, dark or system mode.
 
 ### Privacy
 
 Public downloads require no GitHub account. Your roster stays local until you join a private room. Shared storage is invite-only. The only Android permission is internet access. Shared rosters use a separate private GitHub repository. Room codes, player data and signing material are excluded from this project. Screenshots use fictional profiles.
 
-The leaderboard receives submitted searches and the saved ID when you open My profile. Local IDs do not prove account ownership. Lineups, card drafts and leaderboard favorites stay on the device. Discord Fetch can reuse locally saved profiles by username. Online lookup sends an ID to Lanyard after confirmation and may download an avatar from Discord. It only works for participating profiles.
+The embedded community website manages its own local favorites. The Creators page loads channel portraits from Twitch and YouTube. The leaderboard receives submitted searches and the saved ID when you open My profile. Local IDs do not prove account ownership. Lineups, card drafts and leaderboard favorites stay on the device. Discord Fetch can reuse locally saved profiles by username. Online lookup sends an ID to Lanyard after confirmation and may download an avatar from Discord. It only works for participating profiles.
 
 [Preview a shared player card](docs/card.png) · [Open the player editor](docs/editor.png)
 

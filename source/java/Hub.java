@@ -19,23 +19,28 @@ final class Hub {
     final Teams teams;
     final Studio studio;
     final Explorer explorer;
+    final Directory directory;
+    final Community community;
+    boolean live,fromHome;
     int screen,season=Stats.CURRENT;
     String term="",second="";
     boolean fromBoard,settingsOrigin;
-    Hub(MainActivity a){this.a=a;teams=new Teams(this);studio=new Studio(this);explorer=new Explorer(this);}
+    Hub(MainActivity a){this.a=a;teams=new Teams(this);studio=new Studio(this);explorer=new Explorer(this);directory=new Directory(this);community=new Community(a);}
     String me(){return a.prefs.getString("localProfile","");}
     String title(){return titles[screen];}
     Bundle state(){
-        Bundle b=new Bundle();b.putInt("s",screen);b.putString("q",term);b.putString("r",second);b.putInt("year",season);return b;
+        Bundle b=new Bundle();b.putBoolean("live",live);b.putInt("s",screen);b.putString("q",term);b.putString("r",second);b.putInt("year",season);return b;
     }
-    void load(Bundle b){screen=b.getInt("s");term=b.getString("q","");second=b.getString("r","");season=b.getInt("year",Stats.CURRENT);}
-    void store(Bundle b){b.putBundle("hub",state());b.putParcelableArrayList("trail",history);b.putBoolean("hubFromBoard",fromBoard);b.putBoolean("settingsOrigin",settingsOrigin);}
+    void load(Bundle b){live=b.getBoolean("live");screen=b.getInt("s");term=b.getString("q","");second=b.getString("r","");season=b.getInt("year",Stats.CURRENT);}
+    void store(Bundle b){b.putBundle("hub",state());b.putBoolean("fromHome",fromHome);b.putParcelableArrayList("trail",history);b.putBoolean("hubFromBoard",fromBoard);b.putBoolean("settingsOrigin",settingsOrigin);}
     void restore(Bundle b){
         if(b.getBundle("hub")==null)return;
-        load(b.getBundle("hub"));history.addAll(b.getParcelableArrayList("trail"));fromBoard=b.getBoolean("hubFromBoard");settingsOrigin=b.getBoolean("settingsOrigin");
+        fromHome=b.getBoolean("fromHome");load(b.getBundle("hub"));history.addAll(b.getParcelableArrayList("trail"));fromBoard=b.getBoolean("hubFromBoard");settingsOrigin=b.getBoolean("settingsOrigin");
     }
-    void home(){history.clear();screen=0;fromBoard=false;term=second="";a.go(9);}
+    void myProfile(){visit(PROFILE);}
+    void home(){fromHome=false;live=false;history.clear();screen=0;fromBoard=false;term=second="";a.go(9);}
     void back(){
+        if(directory.back())return;
         if(!history.isEmpty()){
             Bundle previous=history.remove(history.size()-1);load(previous);
             if(previous.getBoolean("returnBoard")){
@@ -45,7 +50,7 @@ final class Hub {
                 a.boardFromMore=true;a.go(8);
             }else redraw();
         }
-        else if(fromBoard)a.go(8);else if(screen!=0)home();else a.go(0);
+        else if(fromHome)a.go(0);else if(fromBoard)a.go(8);else if(screen!=0)home();else a.go(0);
     }
     void redraw(){a.render(false);Motion.enter(a.body,a.d(14));}
     void visit(int s){visit(s,"","",Stats.CURRENT);}
@@ -58,25 +63,28 @@ final class Hub {
             previous.putString("platform",b.platform);previous.putInt("boardSeason",b.season);previous.putInt("boardOffset",b.offset);
             previous.putBoolean("club",b.club);if(history.size()>=18)history.remove(1);history.add(previous);
         }
-        else {history.clear();fromBoard=a.page==8;}
+        else {history.clear();fromHome=a.page==0;fromBoard=a.page==8;}
+        live=s==PLAYERS||s==CLUBS;
         screen=s;term=q;second=other;season=year;
         if(a.page==9)redraw();else a.go(9);
     }
     void actions(LinearLayout bar){
         if(screen==HOME)bar.addView(a.tool(SETTINGS,"Settings",()->{settingsOrigin=true;a.go(3);}));
-        if(screen==PLAYERS||screen==CLUBS||screen==COMPARE||screen==PROFILE)
+        if(live){bar.addView(a.tool(REFRESH,"Reload site",directory::reload));bar.addView(a.tool(OPEN,"Open in browser",directory::open));}
+        else if(screen==PLAYERS||screen==CLUBS||screen==COMPARE||screen==PROFILE)
             bar.addView(a.tool(REFRESH,"Refresh",()->{explorer.cache.clear();redraw();}));
         if(screen==TEAMS)bar.addView(a.tool(PLUS,"New team",()->teams.edit(-1)));
         if(screen==PROFILE&&!me().isEmpty())bar.addView(a.tool(EDIT,"Change profile",this::profilePrompt));
     }
     void render(){
+        if(screen==PLAYERS||screen==CLUBS){directory.selector();if(live){directory.render();return;}}
         switch(screen){
             case HOME:menu();break;
             case FAVORITES:favorites();break;
             case TEAMS:teams.render();break;
             case CARD:studio.render();break;
-            case CREATORS:creators();break;
-            case SOCIAL:social();break;
+            case CREATORS:community.creators();break;
+            case SOCIAL:community.social();break;
             default:explorer.render();
         }
     }
@@ -145,31 +153,5 @@ final class Hub {
                 r.addView(a.tool(SAVED,"Remove "+name,()->{toggle(name,club);a.render(true);}));
             }
         }
-    }
-    void links(String label,String[][] items){
-        a.heading(label);LinearLayout l=a.card(a.body);boolean first=true;
-        for(String[] it:items){if(!first)a.rule(l);first=false;
-            a.row(l,it[0].equals("Discord")?DISCORD:it[2].contains("twitch.tv")?TWITCH:it[2].contains("youtube.com")?VIDEO:LINK,it[0],it[1],OPEN,()->a.open(it[2]));}
-    }
-    void creators(){
-        a.body.addView(a.banner("Creators","THE FINALS  /  On air",false),a.lp(W,a.d(98)));
-        links("Twitch   /   Most watched · Dec 2026",new String[][]{
-            {"01   THE FINALS","Official channel","https://www.twitch.tv/thefinals"},
-            {"02   lycommit","","https://www.twitch.tv/lycommit"},{"03   Snake_Nade","","https://www.twitch.tv/snake_nade"},
-            {"04   Perzzon","","https://www.twitch.tv/perzzon"},{"05   EkaZoko","","https://www.twitch.tv/ekazoko"},{"06   JinkoLIVE","","https://www.twitch.tv/jinkolive"},
-            {"Live now","Open the Twitch directory","https://www.twitch.tv/directory/category/the-finals"},
-            {"Latest rankings","30-day watch time · TwitchMetrics","https://www.twitchmetrics.net/channels/viewership?game=THE+FINALS"}});
-        links("YouTube   /   Featured creators",new String[][]{
-            {"Appoh","@Appoh","https://www.youtube.com/@Appoh"},{"HazedNConfused","@HazedNConfused","https://www.youtube.com/@HazedNConfused"},
-            {"THiiXY","","https://www.youtube.com/channel/UCMJy5yBQq-RhcCnh20W9xzQ"},
-            {"Discover videos","THE FINALS gameplay","https://www.youtube.com/results?search_query=THE+FINALS+gameplay"}});
-    }
-    void social(){
-        a.body.addView(a.banner("Official","News & community",false),a.lp(W,a.d(105)));
-        links("THE FINALS",new String[][]{
-            {"Website","News and patch notes","https://www.reachthefinals.com/"},{"Discord","Join the community","https://discord.gg/thefinals"},
-            {"YouTube","@reachthefinals","https://www.youtube.com/@reachthefinals"},{"Twitch","@thefinals","https://www.twitch.tv/thefinals"},
-            {"X","@reachthefinals","https://x.com/reachthefinals"},{"Instagram","@reachthefinals","https://www.instagram.com/reachthefinals"},
-            {"TikTok","@reachthefinals","https://www.tiktok.com/@reachthefinals"}});
     }
 }

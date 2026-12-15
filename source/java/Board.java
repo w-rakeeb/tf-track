@@ -52,7 +52,13 @@ final class Board {
         input.setOnEditorActionListener((v,id,e)->{if(id==3||e!=null&&e.getKeyCode()==66&&e.getAction()==0){search();return true;}return false;});
         bar.addView(a.tool(club?TEAM:PERSON,club?"Search by player":"Search by club",()->{club=!club;query="";offset=0;a.render(false);}));a.pad(input,2,6);bar.addView(input,a.weight());bar.addView(a.tool(CLOSE,"Reset search",()->{input.setText("");search();}));
         bar.addView(a.tool(SEARCH,"Search rankings",this::search));a.body.addView(bar);
-        LinearLayout credit=a.box(true);credit.addView(a.text("the-finals-leaderboard.com",12,520,a.c.muted),a.weight());
+        LinearLayout credit=a.box(true);
+        for(boolean isClub:new boolean[]{false,true}){
+            TextView link=a.center(isClub?"Clubs":"Players",14,650,a.c.signal);
+            link.setMinHeight(a.d(43));link.setContentDescription(isClub?"Explore clubs":"Explore players");
+            a.touch(link,0,10,0,()->a.hub.lookup("",isClub,season));credit.addView(link,a.weight());
+            if(!isClub){View divider=new View(a);divider.setBackgroundColor(a.c.border);credit.addView(divider,a.lp(a.d(1),a.d(18)));}
+        }
         if(season!=0&&mode.isEmpty())credit.addView(a.tool(OPEN,"Official standings",()->a.open("https://id.embark.games/the-finals/leaderboards/s"+season)));
         credit.addView(a.tool(REFRESH,"Refresh",this::search));a.body.addView(credit);
         results=a.box(false);a.body.addView(results);fetch();
@@ -102,6 +108,7 @@ final class Board {
         a.space(results,14);LinearLayout nav=a.box(true);results.addView(nav);
         if(offset>0)nav.addView(a.button("Previous",BACK,false,()->{offset=Math.max(0,offset-SIZE);fetch();}),a.weight());
         if(offset+rows.length()<total){if(offset>0)a.gap(nav,10);nav.addView(a.button("Next",CHEVRON,false,()->{offset+=SIZE;fetch();}),a.weight());}
+        a.description(results,"Data from the-finals-leaderboard.com");
         Motion.enter(results,a.d(14));
     }
     String tier(JSONObject item){return item.optString("league","").split(" ")[0];}

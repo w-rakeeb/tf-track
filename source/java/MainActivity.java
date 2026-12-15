@@ -31,6 +31,7 @@ public final class MainActivity extends Activity {
     Typeface arena,family;
     FrameLayout stage;
     int lastPage=-1;
+    boolean previousBar;
     final int[] typeIds={R.font.geist,R.font.inter,R.font.cal_sans,R.font.manrope,R.font.outfit,R.font.spacegrotesk};
     final String[] typeNames={"Geist","Inter","Cal Sans","Manrope","Outfit","Space Grotesk"};
     final android.util.LruCache<String,Bitmap> photos=new android.util.LruCache<>(30);
@@ -40,7 +41,7 @@ public final class MainActivity extends Activity {
     boolean boardFromMore;
     boolean editingRank;
     String rankOrigin="";
-    static final String VERSION="1.2.0";
+    static final String VERSION="1.3.0";
     final Handler main=new Handler(Looper.getMainLooper());
     final Runnable auto=()->sync(false);
     final LinkedHashMap<String,EditText> inputs=new LinkedHashMap<>();
@@ -247,7 +248,9 @@ public final class MainActivity extends Activity {
         r.addView(button(yes,null,true,()->{close();act.run();}),weight());l.addView(r);show();
     }
 
+    @Override protected void onDestroy(){hub.directory.dispose();super.onDestroy();}
     void render(boolean retain){
+        hub.directory.dispose();
         hub.explorer.generation++;keyboardOff();int y=retain&&scroller!=null?scroller.getScrollY():0;
         inputs.clear();theme=prefs.getInt("font",0);
         family=getResources().getFont(typeIds[theme]);
@@ -277,13 +280,14 @@ public final class MainActivity extends Activity {
             logo.setScaleType(ImageView.ScaleType.CENTER_CROP);logo.setScaleX(1.04f);logo.setScaleY(1.04f);
             header.addView(logo,lp(d(36),d(36)));gap(header,10);
             header.addView(title("TF TRACK",26,c.ink),weight());
-            header.addView(tool(CLOUD,"Storage and sync",()->go(5)));
+            header.addView(tool(PERSON,"My profile",hub::myProfile));
             header.addView(tool(SETTINGS,"Settings",()->{hub.settingsOrigin=false;go(3);}));
         }else{
             header.addView(tool(BACK,"Back",this::back));
-            header.addView(text(page==1&&data.all.containsKey(draft.id)?"Edit player":page==9?hub.title():pages[page],21,720,c.ink),weight());
+            TextView pageTitle=text(page==1&&data.all.containsKey(draft.id)?"Edit player":page==9?hub.title():pages[page],21,720,c.ink);
+            header.addView(pageTitle,weight());
             if(page==8)header.addView(tool(APPS,"Explore players, clubs and more",()->hub.home()));
-            if(page==9)hub.actions(header);
+            if(page==9){hub.directory.title=pageTitle;hub.actions(header);}
             if(page==2){header.addView(tool(SHARE,"Share player",()->shareImage(data.all.get(focusId))));header.addView(tool(EDIT,"Edit player",()->edit(data.all.get(focusId))));}
             if(page==1){TextView done=center("Save",16,700,c.signal);pad(done,15,12);touch(done,c.wash,12,0,this::commit);header.addView(done);}
         }
@@ -293,8 +297,12 @@ public final class MainActivity extends Activity {
         root.addView(scroller,new LinearLayout.LayoutParams(W,0,1));
         if(page==0)home();else if(page==1)editor();else if(page==2)profile(data.all.get(focusId));
         else if(page==3)settings();else if(page==4)appearance();else if(page==5)storage();else if(page==6)about();else if(page==8)board.render();else if(page==9)hub.render();else guide();
-        if(page==0||page==8&&!board.fromProfile||page==9&&hub.screen==0)navigation();
-        Motion.present(stage,root,page!=lastPage,page<lastPage,d(1));lastPage=page;root.requestFocus();
+        boolean bar=page==0||page==8&&!board.fromProfile||page==9&&hub.screen==0;
+        if(bar)navigation();
+        boolean tabs=bar||previousBar;
+        Motion.present(stage,root,!tabs&&page!=lastPage,page<lastPage,d(1));
+        if(tabs&&lastPage!=page)Motion.enter(scroller,d(10));
+        previousBar=bar;lastPage=page;root.requestFocus();
         if(y>0)scroller.post(()->scroller.scrollTo(0,y));
 
     }
@@ -352,22 +360,22 @@ public final class MainActivity extends Activity {
         body.addView(bar);list=box(false);body.addView(list);refresh();
     }
     void navigation(){
-        LinearLayout nav=box(true);pad(nav,8,7);nav.setBackground(shape(c.surface,0,0));
+        LinearLayout nav=box(true);nav.setBaselineAligned(false);pad(nav,6,6);nav.setBackground(shape(c.surface,0,0));
         String[] titles={"Roster","History","Ranks","More"};
         Glyph.Mark[] glyphs={TEAM,CLOCK,TROPHY,APPS};
         int active=page==8?2:page==9?3:tab;
         for(int i=0;i<4;i++){
             int k=i;int color=active==i?c.signal:c.muted;
-            LinearLayout b=box(false);b.setGravity(Gravity.CENTER);b.addView(icon(glyphs[i],color,22));space(b,3);
-            TextView label=center(titles[i],12,650,color);b.addView(label);b.setMinimumHeight(d(51));b.setSelected(i==active);
-            touch(b,0,10,0,()->{
+            LinearLayout b=box(false);b.setGravity(Gravity.CENTER);ImageView mark=icon(glyphs[i],color,23);b.addView(mark);space(b,3);
+            TextView label=center(titles[i],12,650,color);label.setMaxLines(1);label.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,2);b.addView(label,lp(W,d(18)));b.setMinimumHeight(d(54));b.setSelected(i==active);
+            touch(b,k==active?c.wash:0,13,0,()->{
                 if(active==k){scroller.smoothScrollTo(0,0);return;}
                 if(k==3){hub.home();return;}if(k==2){board.open("",false);return;}
                 tab=k;limit=36;scrollHome=0;go(0);Motion.enter(body,d(14));
-            });nav.addView(b,weight());
+            });nav.addView(b,new LinearLayout.LayoutParams(0,d(56),1));
         }
         gap(nav,5);ImageView add=icon(PLUS,c.onAccent,48);pad(add,11,11);add.setContentDescription("Add player");
-        touch(add,c.accent,15,0,()->edit(null));nav.addView(add);gap(nav,4);root.addView(nav);
+        touch(add,c.accent,15,0,()->edit(null));nav.addView(add,lp(d(48),d(48)));gap(nav,4);root.addView(nav,lp(W,H));
     }
     void filters(){filters.open();}
     ArrayList<Player> matches(){
@@ -773,14 +781,8 @@ public final class MainActivity extends Activity {
             Player x=p.copy();x.put("removed","yes");save(x);go(0);
         }));
     }
-    Bitmap cardImage(Player p,boolean notes){
-        LinearLayout layout=box(false);layout.setBackgroundColor(c.background);pad(layout,14,14);
-        layout.addView(banner("TF TRACK","THE FINALS   /   ROSTER",true),lp(W,d(107)));
-        layout.addView(profileName(p,false));layout.addView(summary(p));space(layout,10);traits(layout,p);
-        if(notes&&!p.get("notes").isEmpty()){
-            space(layout,12);layout.addView(text("NOTES",12,720,c.signal));space(layout,6);layout.addView(text(p.get("notes"),14,450,c.ink));
-        }
-        space(layout,13);layout.addView(text("TF TRACK     /     "+LocalDate.now(),11,670,c.muted));
+    Bitmap cardImage(Player p,boolean notes,boolean discord,boolean night){
+        LinearLayout layout=new Pass(this,p,night).layout(notes,discord);
         int width=d(372);layout.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
         int height=layout.getMeasuredHeight();layout.layout(0,0,width,height);
         float scale=Math.min(1080f/width,6000f/height);
@@ -790,12 +792,18 @@ public final class MainActivity extends Activity {
     void shareImage(Player p){
         LinearLayout l=panel("Share player card");ImageView preview=new ImageView(this);preview.setAdjustViewBounds(true);
         preview.setMaxHeight(d(355));preview.setScaleType(ImageView.ScaleType.FIT_CENTER);l.addView(preview,lp(W,H));
-        Bitmap[] bitmap={cardImage(p,false)};preview.setImageBitmap(bitmap[0]);
-        if(!p.get("notes").isEmpty()){
-            CheckBox check=new CheckBox(this);check.setText("Include personal notes");check.setTextColor(c.ink);
-            check.setOnCheckedChangeListener((v,on)->{bitmap[0]=cardImage(p,on);preview.setImageBitmap(bitmap[0]);});l.addView(check);
+        boolean[] flags={false,true,false};Bitmap[] bitmap={null};
+        Runnable refresh=()->{bitmap[0]=cardImage(p,flags[0],flags[1],flags[2]);preview.setImageBitmap(bitmap[0]);};
+        refresh.run();space(l,10);
+        l.addView(segments(new String[]{"Arena","After dark"},0,i->{flags[2]=i==1;refresh.run();}));
+        LinearLayout checks=box(true);l.addView(checks);
+        for(int i=0;i<2;i++){
+            if(i==0&&p.get("notes").isEmpty()||i==1&&p.get("user").isEmpty()&&p.get("display").isEmpty())continue;
+            int k=i;CheckBox option=new CheckBox(this);option.setText(i==0?"Personal notes":"Discord");option.setChecked(flags[k]);option.setTextColor(c.ink);
+            option.setButtonTintList(ColorStateList.valueOf(c.signal));option.setMinHeight(d(45));
+            option.setOnCheckedChangeListener((v,on)->{flags[k]=on;refresh.run();});checks.addView(option,weight());
         }
-        description(l,"Review names, ratings and tags before sharing.");
+        description(l,"Check the details above before sharing.");
         l.addView(button("Share image",SHARE,true,()->{
             close();sendImage(bitmap[0]);
         }));show();
@@ -887,7 +895,8 @@ public final class MainActivity extends Activity {
             {"Teams & cards","Build lineups by game mode and design a PNG identity card. Teams, card designs, favorites and your own ID stay on this device."},
             {"Filters","Select tags in multiple categories. A player needs a match in each selected category. The game-mode filter also narrows session history."},
             {"Leaderboard","Open Ranks to search the published crossplay standings. Tap a result to review or save it. Only players in the published rankings appear."},
-            {"Player cards","Share from the player page to preview a PNG. Personal notes stay hidden unless you include them."},
+            {"Player cards","Choose Arena or After dark in the share preview. Turn off Discord to omit contact details. Personal notes are off by default."},
+            {"Full leaderboard","Players and Clubs open the community site inside TF TRACK. Its favorites stay separate. Use Season search to see results and save favorites in the app."},
             {"Games & history","Prior games sets a starting count. In Log games, pick a mode and date. Older entries are Unspecified. Tap a session on a player’s page to read or remove it."},
             {"Discord","Enter a username and photo manually, or use Fetch with a profile link or ID. Only participating Lanyard profiles can be retrieved."},
             {"Move devices","Back up to a JSON file. Restore merges by record and keeps newer changes. Treat backup files and shared text as private."},

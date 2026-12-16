@@ -12,7 +12,7 @@ TF TRACK is an independent fan utility by [w-rakeeb](https://github.com/w-rakeeb
 - [THE FINALS API](https://github.com/leonlarsson/the-finals-api) powers the in-app crossplay leaderboard. The official standings are available through [Embark](https://id.embark.games/the-finals/leaderboards/s12).
 
 - [Enhanced Leaderboard](https://the-finals-leaderboard.com/) inspired the palettes and public stats tools. The [OpenAPI catalog](https://api.the-finals-leaderboard.com/openapi.json) lists supported modes.
-- [TwitchMetrics](https://www.twitchmetrics.net/channels/viewership?game=THE+FINALS) supplied the December 2026 snapshot of channels by 30-day watch time. YouTube links are editorial picks. Channel portraits are loaded from Twitch and YouTube. The embedded leaderboard pages are hosted and maintained by [Enhanced Leaderboard](https://the-finals-leaderboard.com/).
+- [TwitchMetrics](https://www.twitchmetrics.net/channels/viewership?game=THE+FINALS) supplied the December 2026 snapshot of channels by 30-day watch time. YouTube links are editorial picks. Channel portraits are loaded from Twitch and YouTube. TF TRACK computes native seasonal club rankings from public [leaderboard feeds](https://github.com/leonlarsson/the-finals-api) following the provider’s [club ranking calculation](https://github.com/leonlarsson/the-finals-api/blob/main/src/utils/indexToD1.ts).
 - [Embark’s social directory](https://id.embark.games/the-finals/support/faq/120-official-social-channels) lists the official accounts.
 
 ## Artwork

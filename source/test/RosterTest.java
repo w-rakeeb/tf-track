@@ -49,6 +49,21 @@ public class RosterTest {
         criteria.put("extra:Playstyle",java.util.Set.of("Support","Other"));criteria.put("sessions",java.util.Set.of("Quick Cash"));
         assert Filters.includes(test,criteria)&&!Filters.includes(roundtrip,criteria);
         criteria.put("rank",java.util.Set.of("Ruby"));assert !Filters.includes(test,criteria);
+        Ladder.Club alpha=new Ladder.Club("A"),beta=new Ladder.Club("B"),gamma=new Ladder.Club("C");
+        alpha.add(new org.json.JSONObject().put("fans",210),true);
+        alpha.add(new org.json.JSONObject().put("fans",70),true);
+        beta.add(new org.json.JSONObject().put("fans",280),false);
+        gamma.add(new org.json.JSONObject().put("fans",200),false);
+        Ladder.ranked(java.util.Arrays.asList(gamma,beta,alpha));
+        assert alpha.rank==1&&beta.rank==1&&gamma.rank==3&&alpha.members==2&&alpha.rows.size()==2&&beta.rows.isEmpty();
+        assert alpha.total().equals("280 fans");
+        Ladder.Club cash=new Ladder.Club("Cash");
+        for(int i=0;i<3;i++)cash.add(new org.json.JSONObject().put("cashouts",1000000000),false);
+        assert cash.score==3000000000L&&cash.total().equals("$3,000,000,000");
+        org.json.JSONObject match=new org.json.JSONObject().put("name","Orbit#1234").put("steamName","Other");
+        assert Ladder.matches(match,"other",2,true)&&Ladder.matches(match,"BIT",1,false);
+        assert !Ladder.matches(match,"other",1,false)&&!Ladder.matches(match,"Orbit",0,true);
+        System.out.println("PASS  Native club totals, competition ranking, ties and platform matching");
         System.out.println("PASS  Team slots, game modes, leaderboard paths and scores, combined tags and history");
         System.out.println("PASS  Import, deduplication, profile edits, history, merge, deletion, validation and authenticated encryption");
     }

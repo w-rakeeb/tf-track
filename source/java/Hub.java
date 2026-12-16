@@ -21,7 +21,7 @@ final class Hub {
     final Explorer explorer;
     final Directory directory;
     final Community community;
-    boolean live,fromHome;
+    boolean fromHome;
     int screen,season=Stats.CURRENT;
     String term="",second="";
     boolean fromBoard,settingsOrigin;
@@ -29,18 +29,17 @@ final class Hub {
     String me(){return a.prefs.getString("localProfile","");}
     String title(){return titles[screen];}
     Bundle state(){
-        Bundle b=new Bundle();b.putBoolean("live",live);b.putInt("s",screen);b.putString("q",term);b.putString("r",second);b.putInt("year",season);return b;
+        Bundle b=new Bundle();directory.save(b);b.putInt("s",screen);b.putString("q",term);b.putString("r",second);b.putInt("year",season);return b;
     }
-    void load(Bundle b){live=b.getBoolean("live");screen=b.getInt("s");term=b.getString("q","");second=b.getString("r","");season=b.getInt("year",Stats.CURRENT);}
+    void load(Bundle b){directory.restore(b);screen=b.getInt("s");term=b.getString("q","");second=b.getString("r","");season=b.getInt("year",Stats.CURRENT);}
     void store(Bundle b){b.putBundle("hub",state());b.putBoolean("fromHome",fromHome);b.putParcelableArrayList("trail",history);b.putBoolean("hubFromBoard",fromBoard);b.putBoolean("settingsOrigin",settingsOrigin);}
     void restore(Bundle b){
         if(b.getBundle("hub")==null)return;
         fromHome=b.getBoolean("fromHome");load(b.getBundle("hub"));history.addAll(b.getParcelableArrayList("trail"));fromBoard=b.getBoolean("hubFromBoard");settingsOrigin=b.getBoolean("settingsOrigin");
     }
     void myProfile(){visit(PROFILE);}
-    void home(){fromHome=false;live=false;history.clear();screen=0;fromBoard=false;term=second="";a.go(9);}
+    void home(){fromHome=false;directory.reset();history.clear();screen=0;fromBoard=false;term=second="";a.go(9);}
     void back(){
-        if(directory.back())return;
         if(!history.isEmpty()){
             Bundle previous=history.remove(history.size()-1);load(previous);
             if(previous.getBoolean("returnBoard")){
@@ -54,7 +53,7 @@ final class Hub {
     }
     void redraw(){a.render(false);Motion.enter(a.body,a.d(14));}
     void visit(int s){visit(s,"","",Stats.CURRENT);}
-    void lookup(String name,boolean club,int year){visit(club?CLUBS:PLAYERS,name,"",year);}
+    void lookup(String name,boolean club,int year){visit(club?CLUBS:PLAYERS,club?Explorer.clean(name):name,"",year);}
     void visit(int s,String q,String other,int year){
         if(a.page==9){if(history.size()>=18)history.remove(1);history.add(state());}
         else if(a.page==8&&a.boardFromMore){
@@ -64,20 +63,21 @@ final class Hub {
             previous.putBoolean("club",b.club);if(history.size()>=18)history.remove(1);history.add(previous);
         }
         else {history.clear();fromHome=a.page==0;fromBoard=a.page==8;}
-        live=s==PLAYERS||s==CLUBS;
+        directory.reset();
+        directory.detail=!q.isEmpty()&&(s==CLUBS||s==PLAYERS&&Explorer.exact(q));
         screen=s;term=q;second=other;season=year;
         if(a.page==9)redraw();else a.go(9);
     }
     void actions(LinearLayout bar){
         if(screen==HOME)bar.addView(a.tool(SETTINGS,"Settings",()->{settingsOrigin=true;a.go(3);}));
-        if(live){bar.addView(a.tool(REFRESH,"Reload site",directory::reload));bar.addView(a.tool(OPEN,"Open in browser",directory::open));}
-        else if(screen==PLAYERS||screen==CLUBS||screen==COMPARE||screen==PROFILE)
+        if(screen==PLAYERS||screen==CLUBS)bar.addView(a.tool(REFRESH,"Refresh standings",directory::reload));
+        else if(screen==COMPARE||screen==PROFILE)
             bar.addView(a.tool(REFRESH,"Refresh",()->{explorer.cache.clear();redraw();}));
         if(screen==TEAMS)bar.addView(a.tool(PLUS,"New team",()->teams.edit(-1)));
         if(screen==PROFILE&&!me().isEmpty())bar.addView(a.tool(EDIT,"Change profile",this::profilePrompt));
     }
     void render(){
-        if(screen==PLAYERS||screen==CLUBS){directory.selector();if(live){directory.render();return;}}
+        if(screen==PLAYERS||screen==CLUBS){directory.render();return;}
         switch(screen){
             case HOME:menu();break;
             case FAVORITES:favorites();break;

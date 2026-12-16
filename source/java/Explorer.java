@@ -11,7 +11,6 @@ import static com.wrakeeb.tftrack.MainActivity.*;
 import static com.wrakeeb.tftrack.Roster.*;
 
 import java.util.concurrent.*;
-import android.net.Uri;
 import static com.wrakeeb.tftrack.Hub.*;
 
 /** Federates a season of public boards without depending on experimental account routes. */
@@ -27,7 +26,7 @@ final class Explorer {
     static String clean(String q){return q.replaceAll("^\\[|\\]$","").trim();}
     void render(){
         generation++;
-        boolean mine=h.screen==PROFILE,club=h.screen==CLUBS,compare=h.screen==COMPARE;
+        boolean mine=h.screen==PROFILE,compare=h.screen==COMPARE;
         String q=mine?h.me():h.term;
         if(mine){
             a.body.addView(a.banner(q.isEmpty()?"My profile":q,"Local profile  /  Public stats",true),a.lp(W,a.d(113)));a.space(a.body,10);
@@ -35,18 +34,18 @@ final class Explorer {
                 a.body.addView(a.button("Add Embark ID",PLUS,true,h::profilePrompt));return;}
         }
         LinearLayout head=a.box(true);a.body.addView(head);
-        head.addView(a.title(compare?"Versus":club?"Club tag":"Season stats",23,a.c.ink),a.weight());
+        head.addView(a.title(compare?"Versus":"Season stats",23,a.c.ink),a.weight());
         TextView season=a.button(Stats.seasons[Stats.CURRENT-h.season]+"  ▾",null,false,()->{});
         a.pad(season,12,7);season.setMinHeight(a.d(45));season.setTextSize(14);head.addView(season);
         EditText left=null,right=null;
         if(!mine){
-            a.space(a.body,9);left=h.entry(a.body,club?"Club tag":compare?"First Embark ID  •  Name#0000":"Embark ID or platform alias",q,90);
+            a.space(a.body,9);left=h.entry(a.body,compare?"First Embark ID  •  Name#0000":"Embark ID or platform alias",q,90);
             if(compare){a.space(a.body,8);right=h.entry(a.body,"Second Embark ID  •  Name#0000",h.second,90);}
         }
         EditText first=left,other=right;
         Runnable search=()->{
             if(first!=null){
-                String name=a.value(first);if(club)name=clean(name);
+                String name=a.value(first);
                 if(name.isEmpty()||compare&&!exact(name)){first.setError(compare?"Enter a full Embark ID":"Enter a search");return;}
                 if(compare&&!exact(a.value(other))){other.setError("Enter a full Embark ID");return;}
                 h.term=name;if(compare)h.second=a.value(other);
@@ -62,7 +61,7 @@ final class Explorer {
             a.space(a.body,9);a.body.addView(a.button(compare?"Compare players":"Search all modes",compare?ACTIVITY:SEARCH,true,search));
         }
         if(q.isEmpty()||compare&&(!exact(q)||!exact(h.second))){
-            if(!club){
+            if(compare){
                 LinkedHashSet<String> recent=new LinkedHashSet<>();if(!h.me().isEmpty())recent.add(h.me());
                 recent.addAll(h.stars(false));for(Player p:a.data.active())recent.add(p.tag());
                 if(!recent.isEmpty()){a.heading("Quick pick");MainActivity.Flow flow=a.new Flow();a.body.addView(flow);
@@ -74,14 +73,14 @@ final class Explorer {
                     }
                 }
             }
-            a.description(a.body,club?"Search a tag to find clubs and members on this season’s boards.":compare?"Compare two full Embark IDs in the same season.":"Only published standings are searchable. Use a full Embark ID for an exact match.");
+            a.description(a.body,compare?"Compare two full Embark IDs in the same season.":"Only published standings are searchable. Use a full Embark ID for an exact match.");
             return;
         }
         a.space(a.body,12);
         LinearLayout result=a.box(false);a.body.addView(result);
-        fetch(result,club?clean(q):q,club,compare,mine);
+        fetch(result,q,compare,mine);
     }
-    void fetch(LinearLayout result,String q,boolean club,boolean compare,boolean mine){
+    void fetch(LinearLayout result,String q,boolean compare,boolean mine){
         int season=h.season,cancelled=generation;
         String[] ids=Stats.boards[season],terms=compare?new String[]{q,h.second}:new String[]{q};
         int total=ids.length*terms.length;
@@ -92,7 +91,7 @@ final class Explorer {
         if(android.os.SystemClock.elapsedRealtime()>expires){cache.clear();expires=android.os.SystemClock.elapsedRealtime()+120000;}
         for(int n=0;n<total;n++){
             int idx=n;String mode=ids[n%ids.length],term=terms[n/ids.length];
-            String key=season+"|"+mode+"|"+club+"|"+term;
+            String key=season+"|"+mode+"|"+term;
             List<JSONObject> hit=cache.get(key);
             pool.execute(()->{
                 if(cancelled!=generation)return;
@@ -100,11 +99,11 @@ final class Explorer {
                 try{
                     if(hit!=null)rows=hit;
                     else {
-                        JSONObject json=Stats.fetch(season,mode,"crossplay",term,club,false,club?150:40,0);
+                        JSONObject json=Stats.fetch(season,mode,"crossplay",term,false,false,40,0);
                         JSONArray items=json.getJSONArray("data");more=json.optInt("count")>items.length();
                         for(int i=0;i<items.length();i++){
                             JSONObject item=items.getJSONObject(i);String name=Stats.value(item,"name");
-                            if(!name.isEmpty()&&(club||!exact(term)||name.equalsIgnoreCase(term)))rows.add(item);
+                            if(!name.isEmpty()&&(!exact(term)||name.equalsIgnoreCase(term)))rows.add(item);
                         }
                     }
                 }catch(Exception ex){ok=false;}
@@ -118,15 +117,11 @@ final class Explorer {
                     if(done[0]<total)return;
                     result.removeAllViews();
                     if(compare)compare(result,ids,terms,findings);
-                    else if(club)clubs(result,ids,q,findings);
                     else players(result,ids,q,findings,mine);
                     if(failed[0]>0){a.description(result,failed[0]+" boards unavailable. Results may be incomplete.");result.addView(a.button("Retry",REFRESH,false,h::redraw));}
                     if(capped[0]>0)a.description(result,"Some boards have more matches. Narrow your search or page through Ranks.");
                     if(failed[0]==0&&!any(findings))a.description(result,"No entries in this season’s published standings. Try a different season or spelling.");
-                    String path=compare?"compare":club?"clubs": "players";
-                    if(!compare&&(club||exact(q)))path+="/"+Uri.encode(q);
-                    String link="https://the-finals-leaderboard.com/"+path;
-                    a.row(result,TROPHY,"Enhanced Leaderboard","Community data · the-finals-leaderboard.com",OPEN,()->a.open(link));
+                    a.description(result,"Published standings · Enhanced Leaderboard");
                     Motion.enter(result,a.d(12));
                 });
             });
@@ -143,13 +138,6 @@ final class Explorer {
     void players(LinearLayout l,String[] modes,String q,List<List<JSONObject>> rows,boolean mine){
         Map<String,List<Integer>> map=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for(int i=0;i<rows.size();i++)for(JSONObject item:rows.get(i))map.computeIfAbsent(Stats.value(item,"name"),k->new ArrayList<>()).add(i);
-        if(!exact(q)){
-            LinearLayout group=a.card(l);int count=0;
-            for(Map.Entry<String,List<Integer>> e:map.entrySet()){
-                String name=e.getKey();if(count++>=60){a.description(l,"Showing 60 players. Refine the search to see others.");break;}
-                a.row(group,PERSON,name,e.getValue().size()==1?"1 board":e.getValue().size()+" boards",CHEVRON,()->h.lookup(name,false,h.season));
-            }return;
-        }
         String name=map.isEmpty()?q:map.keySet().iterator().next();
         tools(l,name,false);
         if(mine){LinearLayout links=a.box(true);l.addView(links);links.addView(a.button("Card studio",null,false,()->h.visit(CARD,name,"",h.season)),a.weight());a.gap(links,8);links.addView(a.button("Teams",null,false,()->h.visit(TEAMS)),a.weight());a.space(l,10);}
@@ -170,34 +158,6 @@ final class Explorer {
             String sub=Stats.metric(item,true)+Stats.movement(item);a.space(box,4);box.addView(a.text(sub,15,580,a.c.ink));
             String tag=Stats.label(item);if(!tag.isEmpty()){a.space(box,4);box.addView(a.text(tag,13,490,a.c.muted));}
             a.touch(box,a.c.surface,14,a.c.border,()->{a.board.season=h.season;a.board.mode=mode;a.board.platform="crossplay";a.board.open(name,false);});
-        }
-    }
-    void clubs(LinearLayout l,String[] modes,String q,List<List<JSONObject>> rows){
-        Map<String,Set<String>> groups=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        Map<String,String> full=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        Map<String,List<String>> people=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        for(int i=0;i<modes.length;i++)for(JSONObject item:rows.get(i)){
-            String tag=Stats.value(item,"clubTag");if(tag.isEmpty())continue;
-            String name=Stats.value(item,"name");groups.computeIfAbsent(tag,k->new TreeSet<>()).add(name);
-            String label=Stats.value(item,"officialClubName");if(!label.isEmpty())full.put(tag,label);
-            if(tag.equalsIgnoreCase(q))people.computeIfAbsent(name,k->new ArrayList<>()).add(Stats.title(modes[i])+" #"+Stats.number(item.optInt("rank")));
-        }
-        if(!people.isEmpty()){
-            tools(l,q.toUpperCase(Locale.ROOT),true);
-            String title=full.getOrDefault(q,"");
-            a.description(l,(title.isEmpty()?"":title+"   /   ")+people.size()+" visible members");
-            LinearLayout group=a.card(l);
-            for(Map.Entry<String,List<String>> e:people.entrySet()){
-                String name=e.getKey();a.row(group,PERSON,name,String.join("  ·  ",e.getValue()),CHEVRON,()->h.lookup(name,false,h.season));
-            }
-        }
-        groups.remove(q);
-        if(!groups.isEmpty()){
-            a.description(l,"Other matching tags");LinearLayout group=a.card(l);int n=0;
-            for(String tag:groups.keySet()){
-                if(n++==40)break;
-                a.row(group,TEAM,"["+tag+"] "+full.getOrDefault(tag,""),groups.get(tag).size()+" visible",CHEVRON,()->h.lookup(tag,true,h.season));
-            }
         }
     }
     void compare(LinearLayout l,String[] ids,String[] terms,List<List<JSONObject>> rows){

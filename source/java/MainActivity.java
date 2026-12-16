@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
     boolean boardFromMore;
     boolean editingRank;
     String rankOrigin="";
-    static final String VERSION="1.3.0";
+    static final String VERSION="1.4.0";
     final Handler main=new Handler(Looper.getMainLooper());
     final Runnable auto=()->sync(false);
     final LinkedHashMap<String,EditText> inputs=new LinkedHashMap<>();
@@ -287,7 +287,7 @@ public final class MainActivity extends Activity {
             TextView pageTitle=text(page==1&&data.all.containsKey(draft.id)?"Edit player":page==9?hub.title():pages[page],21,720,c.ink);
             header.addView(pageTitle,weight());
             if(page==8)header.addView(tool(APPS,"Explore players, clubs and more",()->hub.home()));
-            if(page==9){hub.directory.title=pageTitle;hub.actions(header);}
+            if(page==9)hub.actions(header);
             if(page==2){header.addView(tool(SHARE,"Share player",()->shareImage(data.all.get(focusId))));header.addView(tool(EDIT,"Edit player",()->edit(data.all.get(focusId))));}
             if(page==1){TextView done=center("Save",16,700,c.signal);pad(done,15,12);touch(done,c.wash,12,0,this::commit);header.addView(done);}
         }
@@ -309,6 +309,9 @@ public final class MainActivity extends Activity {
 
 
     FrameLayout banner(String heading,String subtitle,boolean profile){
+        return banner(heading,subtitle,profile,profile?"CONTESTANT":"THE FINALS");
+    }
+    FrameLayout banner(String heading,String subtitle,boolean profile,String kicker){
         FrameLayout frame=new FrameLayout(this);frame.setBackground(shape(0xffbd1030,16,0));frame.setClipToOutline(true);
         ImageView stage=new ImageView(this);stage.setImageResource(R.drawable.stage);stage.setScaleType(ImageView.ScaleType.CENTER_CROP);
         frame.addView(stage,new FrameLayout.LayoutParams(W,W));
@@ -319,7 +322,7 @@ public final class MainActivity extends Activity {
         View fade=new View(this);fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xffa90c28,0xbfc40d29,0x00ba1025,0x00000000}));
         frame.addView(fade,new FrameLayout.LayoutParams(W,W));
         LinearLayout label=box(false);label.setGravity(Gravity.CENTER_VERTICAL);label.setPadding(d(16),d(6),d(4),d(6));
-        TextView eyebrow=text(profile?"CONTESTANT":"THE FINALS",11,800,0xffffe0e6);eyebrow.setLetterSpacing(.16f);label.addView(eyebrow);
+        TextView eyebrow=text(kicker,11,800,0xffffe0e6);eyebrow.setLetterSpacing(.16f);label.addView(eyebrow);
         TextView head=title(heading,profile?32:42,Color.WHITE);single(head);head.setHorizontallyScrolling(false);head.setAutoSizeTextTypeUniformWithConfiguration(16,profile?32:42,1,2);
         label.addView(head,lp(W,d(profile?44:51)));space(label,3);
         TextView sub=text(subtitle,13,600,Color.WHITE);single(sub);label.addView(sub);
@@ -896,7 +899,7 @@ public final class MainActivity extends Activity {
             {"Filters","Select tags in multiple categories. A player needs a match in each selected category. The game-mode filter also narrows session history."},
             {"Leaderboard","Open Ranks to search the published crossplay standings. Tap a result to review or save it. Only players in the published rankings appear."},
             {"Player cards","Choose Arena or After dark in the share preview. Turn off Discord to omit contact details. Personal notes are off by default."},
-            {"Full leaderboard","Players and Clubs open the community site inside TF TRACK. Its favorites stay separate. Use Season search to see results and save favorites in the app."},
+            {"Players & clubs","Search a player or club tag and pick a season. Open a board to see contributors. Club positions use member totals from published standings. Earlier seasons load when selected."},
             {"Games & history","Prior games sets a starting count. In Log games, pick a mode and date. Older entries are Unspecified. Tap a session on a player’s page to read or remove it."},
             {"Discord","Enter a username and photo manually, or use Fetch with a profile link or ID. Only participating Lanyard profiles can be retrieved."},
             {"Move devices","Back up to a JSON file. Restore merges by record and keeps newer changes. Treat backup files and shared text as private."},

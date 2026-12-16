@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
     boolean boardFromMore;
     boolean editingRank;
     String rankOrigin="";
-    static final String VERSION="1.4.0";
+    static final String VERSION="1.5.0";
     final Handler main=new Handler(Looper.getMainLooper());
     final Runnable auto=()->sync(false);
     final LinkedHashMap<String,EditText> inputs=new LinkedHashMap<>();
@@ -899,7 +899,7 @@ public final class MainActivity extends Activity {
             {"Filters","Select tags in multiple categories. A player needs a match in each selected category. The game-mode filter also narrows session history."},
             {"Leaderboard","Open Ranks to search the published crossplay standings. Tap a result to review or save it. Only players in the published rankings appear."},
             {"Player cards","Choose Arena or After dark in the share preview. Turn off Discord to omit contact details. Personal notes are off by default."},
-            {"Players & clubs","Search a player or club tag and pick a season. Open a board to see contributors. Club positions use member totals from published standings. Earlier seasons load when selected."},
+            {"Players & clubs","Search an Embark ID or club tag across all seasons. Career charts compare placements by mode. Tap a season to explore standings or a club result to see contributors. Club totals reflect visible players only."},
             {"Games & history","Prior games sets a starting count. In Log games, pick a mode and date. Older entries are Unspecified. Tap a session on a player’s page to read or remove it."},
             {"Discord","Enter a username and photo manually, or use Fetch with a profile link or ID. Only participating Lanyard profiles can be retrieved."},
             {"Move devices","Back up to a JSON file. Restore merges by record and keeps newer changes. Treat backup files and shared text as private."},

@@ -10,33 +10,44 @@ import static com.wrakeeb.tftrack.Glyph.Mark.*;
 import static com.wrakeeb.tftrack.MainActivity.*;
 import static com.wrakeeb.tftrack.Hub.*;
 
-/** Native public ladders. Only one selected season is read at a time. */
+/** Native public ladders. Season drill-downs and cross-season search share the same board data. */
 final class Directory {
     final Hub h;
     final MainActivity a;
-    boolean detail,strict,refresh;
+    boolean detail,strict,refresh,all=true;
+    String chart="*";
     int platform,section;
     String mode="*";
     volatile int generation;
     static final String[] sections={"Standings","Players","Stats","Roster"};
-    final android.util.LruCache<String,Ladder.Page> recent=new android.util.LruCache<>(48);
+    final android.util.LruCache<String,Ladder.Page> recent=new android.util.LruCache<String,Ladder.Page>(5000){
+        @Override protected int sizeOf(String key,Ladder.Page page){
+            int size=1+page.players.size()+page.clubs.size();
+            for(Ladder.Club group:page.clubs)size+=group.rows.size();
+            return size;
+        }
+    };
     long expires;
     Directory(Hub hub){h=hub;a=h.a;}
     void dispose(){generation++;}
-    void reset(){detail=strict=refresh=false;platform=section=0;mode="*";}
-    void save(Bundle b){b.putBoolean("detail",detail);b.putBoolean("strict",strict);b.putInt("platformId",platform);b.putInt("section",section);b.putString("modeId",mode);}
-    void restore(Bundle b){detail=b.getBoolean("detail");strict=b.getBoolean("strict");platform=b.getInt("platformId");section=b.getInt("section");mode=b.getString("modeId","*");}
+    void reset(){all=true;chart="*";detail=strict=refresh=false;platform=section=0;mode="*";}
+    void save(Bundle b){b.putBoolean("allSeasons",all);b.putString("chart",chart);b.putBoolean("detail",detail);b.putBoolean("strict",strict);b.putInt("platformId",platform);b.putInt("section",section);b.putString("modeId",mode);}
+    void restore(Bundle b){all=b.getBoolean("allSeasons",true);chart=b.getString("chart","*");detail=b.getBoolean("detail");strict=b.getBoolean("strict");platform=b.getInt("platformId");section=b.getInt("section");mode=b.getString("modeId","*");}
     void reload(){refresh=true;recent.evictAll();h.redraw();}
-    void open(String tag,boolean club){h.lookup(tag,club,h.season);}
+    void open(String tag,boolean club){h.visit(club?CLUBS:PLAYERS,tag,"",all?Stats.CURRENT:h.season,all,all?mode:"*");}
+    void jump(String id,boolean club,int year){h.visit(club?CLUBS:PLAYERS,id,"",year,false,"*");}
     TextView selector(String text,Runnable click){
         TextView v=a.button(text.equals("New search")?text:text+"  ▾",text.equals("New search")?SEARCH:null,false,click);v.setMinHeight(a.d(44));v.setTextSize(14);a.pad(v,7,7);return v;
     }
     void render(){
         boolean club=h.screen==CLUBS;
-        String[] ids=Stats.boards[h.season];
+        String[] ids=all?Seasons.modes(club):Stats.boards[h.season];
         if(!Arrays.asList(ids).contains(mode))mode="*";
         String name=h.term;
-        String year=Stats.seasons[Stats.CURRENT-h.season];
+        String[] years=new String[1+(club?Stats.CURRENT-Seasons.FIRST_CLUB+1:Stats.seasons.length)];
+        years[0]="All Seasons";System.arraycopy(Stats.seasons,0,years,1,years.length-1);
+        int index=all?0:1+Stats.CURRENT-h.season;
+        String year=index<years.length?years[index]:"Season "+h.season;
         if(!detail){
             a.body.addView(a.banner(club?"Clubs":"Players",club?"Club standings & rosters":"Contestant directory",false),a.lp(W,a.d(100)));
             a.space(a.body,11);
@@ -44,10 +55,10 @@ final class Directory {
         LinearLayout filters=a.box(true);a.body.addView(filters);
         EditText input=detail?null:a.input(club?"Search club tags":"Embark ID or platform alias",name,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,90);
         Runnable remember=()->{if(input!=null)h.term=club?Explorer.clean(a.value(input)):a.value(input);};
-        filters.addView(selector(year,()->a.choice("Season",Stats.seasons,Stats.CURRENT-h.season,i->{
-            remember.run();h.season=Stats.CURRENT-i;mode="*";section=0;h.redraw();
+        filters.addView(selector(year,()->a.choice("Season",years,index,i->{
+            remember.run();all=i==0;h.season=all?Stats.CURRENT:Stats.CURRENT+1-i;mode=chart="*";section=0;h.redraw();
         })),a.weight());a.gap(filters,8);
-        if(detail)filters.addView(selector("New search",()->h.visit(h.screen,"","",h.season)),a.weight());
+        if(detail)filters.addView(selector("New search",()->h.visit(h.screen,"","",h.season,all,"*")),a.weight());
         else filters.addView(selector(mode.equals("*")?"All modes":Stats.title(mode),()->{
             String[] labels=new String[ids.length+1];labels[0]="All modes";for(int i=0;i<ids.length;i++)labels[i+1]=Stats.title(ids[i]);
             a.choice("Leaderboard",labels,Arrays.asList(ids).indexOf(mode)+1,i->{remember.run();mode=i==0?"*":ids[i-1];h.redraw();});
@@ -78,13 +89,18 @@ final class Directory {
                     for(String id:picks){if(shortcuts.getChildCount()>=6)break;shortcuts.addView(a.chip(id,false,()->open(id,club)));}}
             }
         }
+        if(all&&name.isEmpty()&&club&&mode.equals("*"))a.description(a.body,"The first full club search uses extra data. Wi-Fi recommended.");
         a.space(a.body,12);LinearLayout body=a.box(false);a.body.addView(body);
+        if(all&&!name.isEmpty()){h.season=Stats.CURRENT;new Career(this,body,name,club).start();return;}
+        if(all){
+            for(int y=Stats.CURRENT;y>=1;y--)if(mode.equals("*")||Arrays.asList(Stats.boards[y]).contains(mode)){h.season=y;break;}
+        }
         if(club&&h.season<5){a.description(body,"This archive has no club standings. Choose Season 5 or later.");return;}
         String[] selected=detail?ids:!mode.equals("*")?new String[]{mode}:name.isEmpty()?new String[]{ids[0]}:ids;
         fetch(body,name,club,selected);
     }
     void fetch(LinearLayout host,String q,boolean club,String[] modes){
-        int token=generation,season=h.season,source=detail?1:platform;
+        int token=generation,season=h.season,source=club?0:detail?1:platform;
         boolean exact=detail||strict,force=refresh;refresh=false;
         if(android.os.SystemClock.elapsedRealtime()>expires){recent.evictAll();expires=android.os.SystemClock.elapsedRealtime()+120000;}
         LinearLayout loading=a.box(false);host.addView(loading);
@@ -100,7 +116,7 @@ final class Directory {
                 if(token!=generation)return;
                 Ladder.Page result=hit;
                 if(result==null)try{
-                    result=club?Ladder.clubs(a.getCacheDir(),season,id,q,exact,force):Ladder.players(season,id,q,source,exact);
+                    result=club?Ladder.clubs(a.getCacheDir(),season,id,q,exact,force):Ladder.players(a.getCacheDir(),season,id,q,source,exact,force);
                 }catch(Exception ignored){}
                 Ladder.Page page=result;
                 a.main.post(()->{
@@ -117,7 +133,7 @@ final class Directory {
                     }
                     if(!ordered.isEmpty())draw(host,q,club,ordered);
                     if(capped)a.description(host,"Showing the highest matches. Type more of the name or tag to narrow results.");
-                    a.description(host,club?"Based on published standings · Cached up to 4 hours":"Published standings · Enhanced Leaderboard");
+                    a.description(host,club?"Club totals from published standings":"Published standings · Enhanced Leaderboard");
                     Motion.enter(host,a.d(10));
                 });
             });
@@ -158,7 +174,7 @@ final class Directory {
         List<Match> all=new ArrayList<>(matches.values());
         all.sort((x,y)->Integer.compare(x.best,y.best));
         if(matches.containsKey(q)){Match first=matches.get(q);all.remove(first);all.add(0,first);}
-        String top="Top "+(club?"clubs":"players")+"   /   "+Stats.title(boards.keySet().iterator().next());
+        String top=(this.all?"S"+h.season+"   /   ":"")+"Top "+(club?"clubs":"players")+"   /   "+Stats.title(boards.keySet().iterator().next());
         host.addView(a.title(q.isEmpty()?top:all.size()+(all.size()==1?" match":" matches"),23,a.c.ink));a.space(host,10);
         append(host,all,0,club);
     }

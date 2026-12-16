@@ -1,6 +1,6 @@
 # TF TRACK • Next milestone
 
-## Android 1.4
+## Android 1.5
 
 The roster works offline. Public GitHub releases supply updates. The data vault remains separate and private. The Vercel project deploys the **service** directory from **main**. Its root currently serves a small status page.
 
@@ -20,7 +20,7 @@ The roster works offline. Public GitHub releases supply updates. The data vault 
 - **Verified sign-in** · Investigate supported Embark and Discord authorization. Keep local ID lookup available. Require proof of ownership before claiming a public profile.
 - **Community profiles** · Expand the public player page, comments and positive or negative reputation. Plan abuse reporting, rate limits, removal and moderation first.
 - **Meta and loadouts** · Design the meta directory and a shareable loadout builder. References include [THE FINALS Loadout](https://thefinalsloadout.com/meta-weapons) and [Randomizer](https://the-finals-randomizer.vercel.app/-/HVMS32GOFBMOSPEMMGBD).
-- **Public stats** · Native players and clubs use supported seasonal feeds. Revisit an all-time index when the provider supports global endpoints for production use. Add a live creator feed when platform access is available.
+- **Public stats** · All Seasons uses supported seasonal feeds for native player and club histories. Keep exact Embark IDs separate until a stable identity source can link renames. Add a live creator feed when platform access is available.
 - **Portability** · Plan optional export and private sync of named lineups, public favorites and card drafts separately from shared roster notes.
 
 ## Later

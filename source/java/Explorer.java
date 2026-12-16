@@ -30,6 +30,9 @@ final class Explorer {
         String q=mine?h.me():h.term;
         if(mine){
             a.body.addView(a.banner(q.isEmpty()?"My profile":q,"Local profile  /  Public stats",true),a.lp(W,a.d(113)));a.space(a.body,10);
+            if(!q.isEmpty()){
+                a.body.addView(a.button("View career",ACTIVITY,false,()->h.lookup(q,false,Stats.CURRENT)));a.space(a.body,12);
+            }
             if(q.isEmpty()){a.description(a.body,"Enter your full Embark ID to see public results and add yourself to a team.");
                 a.body.addView(a.button("Add Embark ID",PLUS,true,h::profilePrompt));return;}
         }

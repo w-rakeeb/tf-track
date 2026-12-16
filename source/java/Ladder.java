@@ -57,9 +57,46 @@ final class Ladder {
         final List<JSONObject> players=new ArrayList<>();
         boolean capped;
     }
-    static Page players(int year,String mode,String q,int platform,boolean exact)throws Exception{
+    private static final long ARCHIVE=30L*24*60*60*1000;
+    private static final long TTL=4*60*60*1000L;
+    private static boolean fresh(File file,long ttl){
+        long age=System.currentTimeMillis()-file.lastModified();
+        return file.exists()&&age>=0&&age<ttl;
+    }
+    private static long lastTrim;
+    private static synchronized void trim(File dir){
+        long now=System.currentTimeMillis();
+        if(now-lastTrim<300000)return;
+        lastTrim=now;
+        File[] files=dir.listFiles((p,n)->n.endsWith(".json"));
+        if(files==null)return;
+        Arrays.sort(files,Comparator.comparingLong(File::lastModified));
+        for(int i=0;i<files.length;i++)if(i<files.length-1500||!fresh(files[i],ARCHIVE))files[i].delete();
+    }
+    static Page players(File cache,int year,String mode,String q,int platform,boolean exact,boolean refresh)throws Exception{
+        if(year==0||q.isEmpty())return filter(Stats.fetch(year,mode,"crossplay",q,false,false,q.isEmpty()?12:250,0),q,platform,exact);
+        File dir=new File(cache,"standings");
+        dir.mkdirs();trim(dir);
+        byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(q.getBytes("UTF-8"));
+        String hash=new java.math.BigInteger(1,digest).toString(16);
+        File saved=new File(dir,year+"-"+mode+"-"+hash+".json");
+        if(!refresh&&fresh(saved,year==Stats.CURRENT?120000L:ARCHIVE)){
+            try{return filter(new JSONObject(new String(java.nio.file.Files.readAllBytes(saved.toPath()),"UTF-8")),q,platform,exact);}
+            catch(Exception ignored){saved.delete();}
+        }
+        JSONObject raw=Stats.fetch(year,mode,"crossplay",q,false,false,250,0);
+        Page page=filter(raw,q,platform,exact);
+        if(raw.getJSONArray("data").length()<=20){
+            try{
+                File temp=File.createTempFile("result-", ".part",dir);
+                try{java.nio.file.Files.write(temp.toPath(),raw.toString().getBytes("UTF-8"));temp.renameTo(saved);}
+                finally{temp.delete();}
+            }catch(IOException ignored){} // A full cache should not hide a successful result.
+        }
+        return page;
+    }
+    static Page filter(JSONObject raw,String q,int platform,boolean exact)throws Exception{
         Page page=new Page();
-        JSONObject raw=Stats.fetch(year,mode,"crossplay",q,false,false,q.isEmpty()?12:250,0);
         JSONArray rows=raw.getJSONArray("data");
         page.capped=!q.isEmpty()&&raw.optInt("count")>rows.length();
         for(int i=0;i<rows.length();i++){
@@ -68,18 +105,13 @@ final class Ladder {
         }
         return page;
     }
-    // Board values are public. Keep only compressed snapshots and expire them after four hours.
-    static final long TTL=4*60*60*1000L;
     private static final Object[] locks={new Object(),new Object(),new Object(),new Object(),new Object(),new Object(),new Object()};
     static Page clubs(File cache,int year,String mode,String query,boolean exact,boolean refresh)throws Exception{
-        // Age out only our public snapshots, leaving share images and other app caches untouched.
-        File[] old=cache.listFiles((dir,n)->n.startsWith("board-")&&n.endsWith(".gz"));
-        if(old!=null)for(File saved:old)if(System.currentTimeMillis()-saved.lastModified()>TTL)saved.delete();
+        // One compressed snapshot per board. Old seasons change infrequently.
         String base="board-"+year+"-"+mode+".gz";
         File file=new File(cache,base);
         synchronized(locks[Math.floorMod(base.hashCode(),locks.length)]){
-            long age=System.currentTimeMillis()-file.lastModified();
-            if(!refresh&&file.exists()&&age>=0&&age<TTL){
+            if(!refresh&&fresh(file,year==Stats.CURRENT?TTL:ARCHIVE)){
                 try{return parse(file,query,exact);}catch(IOException ignored){file.delete();}
             }
             File part=File.createTempFile("ladder-", ".part",cache);

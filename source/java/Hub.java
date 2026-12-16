@@ -54,7 +54,8 @@ final class Hub {
     void redraw(){a.render(false);Motion.enter(a.body,a.d(14));}
     void visit(int s){visit(s,"","",Stats.CURRENT);}
     void lookup(String name,boolean club,int year){visit(club?CLUBS:PLAYERS,club?Explorer.clean(name):name,"",year);}
-    void visit(int s,String q,String other,int year){
+    void visit(int s,String q,String other,int year){visit(s,q,other,year,year==Stats.CURRENT,"*");}
+    void visit(int s,String q,String other,int year,boolean all,String mode){
         if(a.page==9){if(history.size()>=18)history.remove(1);history.add(state());}
         else if(a.page==8&&a.boardFromMore){
             Bundle previous=state();Board b=a.board;
@@ -64,6 +65,7 @@ final class Hub {
         }
         else {history.clear();fromHome=a.page==0;fromBoard=a.page==8;}
         directory.reset();
+        directory.all=all;directory.mode=mode;
         directory.detail=!q.isEmpty()&&(s==CLUBS||s==PLAYERS&&Explorer.exact(q));
         screen=s;term=q;second=other;season=year;
         if(a.page==9)redraw();else a.go(9);

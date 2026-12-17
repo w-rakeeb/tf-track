@@ -1,8 +1,14 @@
 # TF TRACK • Next milestone
 
-## Android 1.5
+## Android 1.6
 
 The roster works offline. Public GitHub releases supply updates. The data vault remains separate and private. The Vercel project deploys the **service** directory from **main**. Its root currently serves a small status page.
+
+## Next Android review
+
+- Review Settings, My profile and Community. Confirm the name before changing the launcher art.
+- Evaluate verified team identity, leader recovery, invitation rotation, service capacity and abuse controls before wider rollout. The current five-team cap is local. Team IDs are self-reported.
+- Check small phones, tablets and enlarged text on more physical devices.
 
 ## Website planned next
 

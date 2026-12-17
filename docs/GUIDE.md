@@ -4,7 +4,7 @@
 
 ## Add players
 
-Tap **Add player** and enter an Embark ID, including the four-digit suffix when available. Only the ID is required. Select multiple blocks in any category. Tap a block again to remove it. Tap a category to open its options. Type a new label and tap **+** or **Done**. Hold a custom option to remove it from the current draft and hide it from future suggestions. Other saved profiles keep their values.
+Tap **+** on Roster and enter the complete Embark ID with its four-digit suffix, such as `Orbit#0123`. Older entries keep their original names until you supply the missing code. On History, **+** opens a player picker to log a session. Only the ID is required. Select multiple blocks in any category. Tap a block again to remove it. Tap a category to open its options. Type a new label and tap **+** or **Done**. Hold a custom option to remove it from the current draft and hide it from future suggestions. Other saved profiles keep their values.
 
 Choose **Add custom field** for an extra category like Playstyle. Create its options just like a built-in category. Removing the field hides it on new forms and clears it on the draft. Other profiles keep their saved values. Suggested fields are device preferences. Saved values travel with each player.
 
@@ -14,7 +14,7 @@ For Discord, type a username and choose **Fetch** to reuse a matching profile al
 
 ## Ranks and More
 
-**Ranks** starts with Season 12. Choose a season or special event, then pick the board. Switch between player and club searches using the icon at the left of the search bar. Early seasons also have platform filters. Use **Next** to page through results. The external arrow on ranked boards opens [Embark’s official standings](https://id.embark.games/the-finals/leaderboards/s12).
+**Ranks** starts with Season 12. Choose a season or special event, then pick the board. Switch between player and club searches using the icon at the left of the search bar. Early seasons also have platform filters. Use the arrows to change pages. The sort strip opens order, league and page size controls. Tap the selected order to reverse it. Gold tags identify clubs with an official name in the feed. **More → Web leaderboard** opens the provider’s website separately. The external arrow on ranked boards opens [Embark’s official standings](https://id.embark.games/the-finals/leaderboards/s12).
 
 Open a result for platform names, club, placement and the board’s own score. **Add to roster** creates a draft. **Review rank update** lets you review ranked scores before saving. Sponsor fans, World Tour cash and other points never replace rank scores. From a saved player, **Ranks** submits their ID to the ranked board.
 
@@ -27,13 +27,14 @@ The [Enhanced Leaderboard API](https://api.the-finals-leaderboard.com/) supplies
 - **Players** accepts a partial name, linked platform alias or full Embark ID. Pick Steam, PlayStation, Xbox or Embark to narrow the match. Exact match ignores capitalization. Open a result for public platform names, club, standings and score changes when available. Tap a board to see its ranking entry.
 - **Clubs** accepts a tag, with or without brackets. Club data starts at Season 5. Each position comes from adding published members’ scores on one board and comparing the total with every other club on that board. Equal totals share a position. **Standings** opens each board’s contributing players. **Players** groups results by member, **Stats** shows account links and ranked leagues, and **Roster** filters by ID or alias.
 - **Coverage** depends on published entries. Wide searches can be truncated. Retry missing boards if a request fails. Current player results are cached for two minutes and club snapshots for four hours. Older results can be cached on this device for 30 days. Refresh reloads the selected boards. A first all-season club search downloads multiple full leaderboards, so Wi-Fi is recommended.
-- **Compare** takes two full IDs. Tap a name above the results to open a profile. A dash means no result was returned. The refresh icon reloads public data.
-- **Favorites** holds public players and clubs. Private stars in your roster are independent. Stars made inside the former website view do not transfer into TF TRACK favorites.
-- **Teams** saves named lineups. Choose a mode and select from your roster or enter names. The saved profile fills the first slot on new teams. Leave spare slots open or remove players before switching to a smaller mode.
-- **Card studio** shows a live preview. Choose an illustration and accent, type a nickname or ID and fill in optional fields. Delete a field’s text to omit it. **Share PNG** opens Android sharing with a 1080 × 660 image. The draft stays on your phone.
-- **Creators** has separate Twitch and YouTube tabs, a dated Twitch watch-time list, selected channels and links to current rankings and live streams. Portraits load from Twitch and YouTube when available. **Official channels** opens the game’s social accounts.
+- **Compare** takes two full IDs. Choose a season. The summary counts shared boards and higher finishes. Rows show available league, movement, level, score, club and mode-specific stats. A dash represents missing data.
+- **Favorites** keeps public players and clubs separate from your private roster stars. Revisit a favorite in All Seasons to refresh its saved summary.
+- **Teams** supports up to five saved lineups per device. Choose a mode and add full IDs. You can save locally or enable **Create a join code**. Existing local teams can be shared later. The creator’s device holds the leader key. Keep its app data safe. Share the invitation privately. Anyone with it can join an open slot or claim an unclaimed listed ID. IDs are self-reported. Tap refresh on the team to fetch changes. Only the leader edits the lineup or closes the team. Members can leave. Removed IDs need the leader to add them again.
+- **Card studio** lets you choose a season, mode, artwork and color. Edit a field by tapping it. Use the checkboxes to hide fields. **Make a card** on a leaderboard entry fills the draft with that entry’s details. Changing boards clears placement, score and league. **Share PNG** exports the 1080 × 660 preview.
+- **Player cards** have two layouts and two color treatments. Select which stats, contact and report fields to include. Notes are off by default. Inspect the preview before sharing.
+- **Creators** and **Official channels** link to creators and game accounts.
 
-Your profile ID, lineups, public favorites and card draft are device preferences. A roster backup and shared room include players and sessions only.
+The device stores your profile ID, local lineups, invitation credentials, public favorites and card draft. Shared teams send the name, mode and member IDs to the service over HTTPS. Team records are encrypted in the private GitHub vault. Git history retains older encrypted revisions. A roster backup and shared room include players and sessions only.
 
 ## Import notes
 

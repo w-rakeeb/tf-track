@@ -72,7 +72,7 @@ final class Stats {
         if(mode.startsWith("ce"))return event(path(s,mode,platform),query,club,size,offset);
         String url=path(s,mode,platform)+"?limit="+size+"&offset="+offset;
         if(!query.isEmpty())url+=(club?"&exactClubTag="+exact+"&clubTag=":"&name=")+Uri.encode(query);
-        return Cloud.request(url,null);
+        return Cloud.request(url,null,size>250?12000000:1600000);
     }
     // The event endpoint redirects paginated requests to a single immutable archive.
     private static String cachedEvent="";

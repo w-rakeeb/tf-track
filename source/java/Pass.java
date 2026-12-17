@@ -13,6 +13,7 @@ final class Pass {
     final MainActivity a;
     final Player p;
     final boolean night;
+    boolean[] show;
     final int white=0xfffffafa,muted=0xffbbb6c1,hot=0xffff536e,ground=0xff17151b;
     Pass(MainActivity a,Player p,boolean night){this.a=a;this.p=p;this.night=night;}
     TextView small(String text,int color){
@@ -53,28 +54,33 @@ final class Pass {
     }
     void attribute(LinearLayout box,String name,List<String> list,int index){
         if(list.isEmpty())return;
-        LinearLayout line=a.box(true);a.pad(line,0,6);
-        line.addView(a.text(name,13,550,muted),a.lp(a.d(98),H));MainActivity.Flow tags=a.new Flow();
+        LinearLayout line=a.box(!show[14]);a.pad(line,12,10);
+        line.setBackground(a.shape(0xff24222a,8,0));
+        MainActivity.Flow tags=a.new Flow();
         int tint=new int[]{0xff8defd4,0xff94c5ff,0xffdbb5ff,0xffffd27c,0xffffb4cb,0xffffb795,0xffe5cfff}[index];
         for(String item:list){TextView label=a.text(item,13,650,tint);a.pad(label,9,5);label.setBackground(a.shape(Motion.blend(ground,tint,.12f),6,0));tags.addView(label);}
-        line.addView(tags,a.weight());box.addView(line);
+        TextView caption=fit(name,16,tint);
+        line.addView(caption,a.lp(show[14]?W:a.d(92),a.d(23)));
+        if(show[14]){a.space(line,5);line.addView(tags);}else line.addView(tags,a.weight());
+        box.addView(line);a.space(box,6);
     }
-    LinearLayout layout(boolean notes,boolean discord){
+    LinearLayout layout(boolean[] flags){
+        show=flags;boolean notes=flags[0],discord=flags[1];
         LinearLayout out=a.box(false);out.setBackgroundColor(ground);out.addView(hero(),a.lp(W,a.d(174)));
         LinearLayout stats=a.box(true);stats.setBackgroundColor(0xff2b2730);a.pad(stats,12,12);
         String rank=p.tags(6).isEmpty()?"—":p.tags(6).get(0);int medal=a.badge(rank);
-        if(medal!=0){ImageView badge=new ImageView(a);badge.setImageResource(medal);stats.addView(badge,a.lp(a.d(44),a.d(44)));}
-        metric(stats,"LEAGUE",rank);metric(stats,"SCORE",p.get("points").isEmpty()?"—":a.points(p.get("points")));metric(stats,"GAMES",a.points(""+p.games()));out.addView(stats);
+        if(show[3]&&medal!=0){ImageView badge=new ImageView(a);badge.setImageResource(medal);stats.addView(badge,a.lp(a.d(44),a.d(44)));}
+        if(show[3])metric(stats,"LEAGUE",rank);if(show[4])metric(stats,"SCORE",p.get("points").isEmpty()?"—":a.points(p.get("points")));if(show[5])metric(stats,"GAMES",a.points(""+p.games()));if(stats.getChildCount()>0)out.addView(stats);
         LinearLayout content=a.box(false);a.pad(content,18,14);out.addView(content);
         if(discord&&(!p.get("display").isEmpty()||!p.get("user").isEmpty())){
-            LinearLayout contact=a.box(true);content.addView(contact);
-            if(a.face(p)!=null)contact.addView(a.avatar(p,34),a.lp(a.d(34),a.d(34)));
+            LinearLayout contact=a.box(true);contact.setBackground(a.shape(0xff302d49,9,0));a.pad(contact,11,10);content.addView(contact);
+            if(show[13]&&a.face(p)!=null)contact.addView(a.avatar(p,34),a.lp(a.d(34),a.d(34)));
             else contact.addView(a.icon(Glyph.Mark.DISCORD,0xffa5afff,23));a.gap(contact,10);
             String alias=p.get("display"),handle=p.get("user");
             contact.addView(a.text(alias+(handle.isEmpty()?"":(alias.isEmpty()?"":"   /   ")+"@"+handle),14,620,white),a.weight());a.space(content,12);
         }
-        for(int i=0;i<7;i++)if(i!=6||p.tags(6).size()>1)attribute(content,GROUPS[i],p.tags(i),i);
-        for(String key:p.extras())attribute(content,key.substring(6),Arrays.asList(p.get(key).split(SEP)),2);
+        for(int i=0;i<7;i++)if(i==6?show[3]&&p.tags(6).size()>1:show[i+6])attribute(content,GROUPS[i],p.tags(i),i);
+        if(show[12])for(String key:p.extras())attribute(content,key.substring(6),Arrays.asList(p.get(key).split(SEP)),2);
         if(notes&&!p.get("notes").isEmpty()){a.space(content,12);content.addView(small("NOTES",hot));a.space(content,4);content.addView(a.text(p.get("notes"),14,460,white));}
         a.space(content,16);LinearLayout foot=a.box(true);content.addView(foot);
         foot.addView(small("THE FINALS    /    "+java.time.LocalDate.now(),muted),a.weight());foot.addView(a.title("///",20,hot));

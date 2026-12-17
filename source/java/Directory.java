@@ -49,7 +49,7 @@ final class Directory {
         int index=all?0:1+Stats.CURRENT-h.season;
         String year=index<years.length?years[index]:"Season "+h.season;
         if(!detail){
-            a.body.addView(a.banner(club?"Clubs":"Players",club?"Club standings & rosters":"Contestant directory",false),a.lp(W,a.d(100)));
+            a.body.addView(a.banner(club?"Clubs":"Players",club?"Find clubs by tag":"Search for season history",false),a.lp(W,a.d(91)));
             a.space(a.body,11);
         }
         LinearLayout filters=a.box(true);a.body.addView(filters);
@@ -75,7 +75,10 @@ final class Directory {
             input.setOnEditorActionListener((v,id,e)->{if(id==3||e!=null&&e.getKeyCode()==66&&e.getAction()==0){run.run();return true;}return false;});
             search.addView(input,a.weight());search.addView(a.tool(CLOSE,"Clear",()->{h.term="";h.redraw();}));
             ImageView go=a.tool(SEARCH,"Search",run);go.setImageTintList(android.content.res.ColorStateList.valueOf(a.c.onAccent));a.touch(go,a.c.accent,12,0,run);search.addView(go);
-            a.space(a.body,8);LinearLayout switches=a.box(true);a.body.addView(switches);
+            LinearLayout switches=a.box(true);boolean showing=strict||platform>0;
+            TextView options=a.text((showing?"−":"+")+"   Search options",13,620,a.c.muted);options.setMinHeight(a.d(42));
+            a.touch(options,0,8,0,()->{boolean open=switches.getVisibility()!=View.VISIBLE;switches.setVisibility(open?View.VISIBLE:View.GONE);options.setText((open?"−":"+")+"   Search options");if(open)Motion.enter(switches,a.d(5));});
+            a.body.addView(options);a.body.addView(switches);switches.setVisibility(showing?View.VISIBLE:View.GONE);
             if(!club){
                 switches.addView(selector(Ladder.platforms[platform],()->a.choice("Search by",Ladder.platforms,platform,i->{remember.run();platform=i;h.redraw();})),a.weight());a.gap(switches,8);
             }

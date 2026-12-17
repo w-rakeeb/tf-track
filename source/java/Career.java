@@ -109,6 +109,8 @@ final class Career {
             if(done==boards.size())a.description(content,failed.size()==done?"Standings unavailable. Try again.":failed.isEmpty()?capped?"No match in the first 250 entries. Narrow the search.":"No published results for this search.":"No matches on the boards that loaded.");
             return;
         }
+        if(done==boards.size()&&failed.isEmpty()&&mode.equals("*")&&d.h.stars(club).contains(h.id))
+            a.prefs.edit().putString("standing:"+club+":"+h.id.toLowerCase(Locale.ROOT),seasonCount(h)+"   ·   Best #"+h.best.position+"   /   "+label(h.best)).apply();
         if(d.section==0)overview(h);
         else if(d.section==1)charts(h);
         else if(d.section==2)timeline(h);

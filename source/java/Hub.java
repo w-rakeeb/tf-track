@@ -12,8 +12,8 @@ import static com.wrakeeb.tftrack.Roster.*;
 
 /** Local tools and public data stay separate from private roster sync. */
 final class Hub {
-    static final int HOME=0,PLAYERS=1,CLUBS=2,COMPARE=3,FAVORITES=4,PROFILE=5,TEAMS=6,CARD=7,CREATORS=8,SOCIAL=9;
-    static final String[] titles={"More","Players","Clubs","Compare","Favorites","My profile","Teams","Card studio","Creators","Official channels"};
+    static final int HOME=0,PLAYERS=1,CLUBS=2,COMPARE=3,FAVORITES=4,PROFILE=5,TEAMS=6,CARD=7,CREATORS=8,SOCIAL=9,WEB=10;
+    static final String[] titles={"More","Players","Clubs","Compare","Favorites","My profile","Teams","Card studio","Creators","Official channels","Web leaderboard"};
     final MainActivity a;
     final ArrayList<Bundle> history=new ArrayList<>();
     final Teams teams;
@@ -21,11 +21,12 @@ final class Hub {
     final Explorer explorer;
     final Directory directory;
     final Community community;
+    final WebBoard web;
     boolean fromHome;
     int screen,season=Stats.CURRENT;
     String term="",second="";
     boolean fromBoard,settingsOrigin;
-    Hub(MainActivity a){this.a=a;teams=new Teams(this);studio=new Studio(this);explorer=new Explorer(this);directory=new Directory(this);community=new Community(a);}
+    Hub(MainActivity a){this.a=a;teams=new Teams(this);studio=new Studio(this);explorer=new Explorer(this);directory=new Directory(this);community=new Community(a);web=new WebBoard(this);}
     String me(){return a.prefs.getString("localProfile","");}
     String title(){return titles[screen];}
     Bundle state(){
@@ -40,6 +41,7 @@ final class Hub {
     void myProfile(){visit(PROFILE);}
     void home(){fromHome=false;directory.reset();history.clear();screen=0;fromBoard=false;term=second="";a.go(9);}
     void back(){
+        if(screen==WEB&&web.back())return;
         if(!history.isEmpty()){
             Bundle previous=history.remove(history.size()-1);load(previous);
             if(previous.getBoolean("returnBoard")){
@@ -75,13 +77,14 @@ final class Hub {
         if(screen==PLAYERS||screen==CLUBS)bar.addView(a.tool(REFRESH,"Refresh standings",directory::reload));
         else if(screen==COMPARE||screen==PROFILE)
             bar.addView(a.tool(REFRESH,"Refresh",()->{explorer.cache.clear();redraw();}));
-        if(screen==TEAMS)bar.addView(a.tool(PLUS,"New team",()->teams.edit(-1)));
+        if(screen==WEB){bar.addView(a.tool(REFRESH,"Reload",web::reload));bar.addView(a.tool(OPEN,"Browser",web::open));}
         if(screen==PROFILE&&!me().isEmpty())bar.addView(a.tool(EDIT,"Change profile",this::profilePrompt));
     }
     void render(){
         if(screen==PLAYERS||screen==CLUBS){directory.render();return;}
         switch(screen){
             case HOME:menu();break;
+            case WEB:web.render();break;
             case FAVORITES:favorites();break;
             case TEAMS:teams.render();break;
             case CARD:studio.render();break;
@@ -95,12 +98,13 @@ final class Hub {
         FrameLayout hero=a.banner(name.isEmpty()?"My profile":name,name.isEmpty()?"Add your Embark ID  →":"View season stats  →",true);
         hero.setClickable(true);hero.setOnClickListener(v->visit(PROFILE));a.body.addView(hero,a.lp(W,a.d(106)));
         a.heading("Locker room");
-        pair(TEAM,"Teams","Saved lineups",()->visit(TEAMS),CARDS,"Card studio","Create & share",()->visit(CARD));
+        pair(TEAM,"Teams","Create or join",()->visit(TEAMS),CARDS,"Card studio","Create & share",()->visit(CARD));
         a.heading("Leaderboard");
         pair(PERSON,"Players","Find a contestant",()->visit(PLAYERS),PRESET,"Clubs","Explore members",()->visit(CLUBS));a.space(a.body,10);
         pair(ACTIVITY,"Compare","Head to head",()->visit(COMPARE),STAR,"Favorites","Players & clubs",()->visit(FAVORITES));
         a.space(a.body,10);
         a.row(a.card(a.body),TROPHY,"All standings","Seasons, modes & events",CHEVRON,()->a.board.open("",false));
+        a.space(a.body,9);a.row(a.card(a.body),LINK,"Web leaderboard","the-finals-leaderboard.com",CHEVRON,()->visit(WEB));
         a.heading("Community");
         LinearLayout l=a.card(a.body);
         a.row(l,VIDEO,"Creators","Twitch & YouTube",CHEVRON,()->visit(CREATORS));a.rule(l);
@@ -112,10 +116,10 @@ final class Hub {
     }
     void tile(LinearLayout r,Glyph.Mark i,String t,String s,Runnable act){
         LinearLayout tile=a.box(false);a.touch(tile,a.c.surface,15,a.c.border,act);a.pad(tile,13,12);
-        LinearLayout line=a.box(true);tile.addView(line);line.addView(a.icon(i,a.c.signal,22));
+        LinearLayout line=a.box(true);tile.addView(line);ImageView symbol=a.icon(i,a.c.signal,34);a.pad(symbol,6,6);symbol.setBackground(a.shape(a.c.wash,10,0));line.addView(symbol,a.lp(a.d(36),a.d(36)));
         line.addView(new Space(a),a.weight());line.addView(a.icon(CHEVRON,a.c.muted,15));a.space(tile,8);
-        tile.addView(a.text(t,17,700,a.c.ink));a.space(tile,2);tile.addView(a.text(s,12,480,a.c.muted));
-        tile.setMinimumHeight(a.d(99));r.addView(tile,a.weight());
+        tile.addView(a.title(t,22,a.c.ink));a.space(tile,2);tile.addView(a.text(s,12,480,a.c.muted));
+        tile.setMinimumHeight(a.d(113));r.addView(tile,a.weight());
     }
     EditText entry(LinearLayout l,String hint,String seed,int max){
         EditText e=a.input(hint,seed,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,max);
@@ -145,13 +149,14 @@ final class Hub {
         boolean on=stars(club).contains(name);a.row(l,on?SAVED:STAR,on?"Remove from favorites":"Add to favorites",null,null,()->{toggle(name,club);a.close();});
     }
     void favorites(){
-        a.description(a.body,"Saved on this device. Your private roster stars stay separate.");
+        a.body.addView(a.banner("Favorites",stars(false).size()+" players   /   "+stars(true).size()+" clubs",false),a.lp(W,a.d(98)));
         for(boolean club:new boolean[]{false,true}){
             Set<String> set=stars(club);a.heading((club?"Clubs":"Players")+"   /   "+set.size());
             LinearLayout l=a.card(a.body);
             if(set.isEmpty())a.row(l,SEARCH,club?"Find a club":"Find players",null,CHEVRON,()->visit(club?CLUBS:PLAYERS));
             for(String name:set){
-                LinearLayout r=a.row(l,club?TEAM:PERSON,name,null,null,()->lookup(name,club,Stats.CURRENT));
+                String detail=a.prefs.getString("standing:"+club+":"+name.toLowerCase(Locale.ROOT),"Open season history");
+                LinearLayout r=a.row(l,club?TEAM:PERSON,name,detail,null,()->lookup(name,club,Stats.CURRENT));
                 r.addView(a.tool(SAVED,"Remove "+name,()->{toggle(name,club);a.render(true);}));
             }
         }

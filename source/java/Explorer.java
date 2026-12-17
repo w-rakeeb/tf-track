@@ -22,7 +22,7 @@ final class Explorer {
     long expires;
     volatile int generation;
     Explorer(Hub h){this.h=h;a=h.a;}
-    static boolean exact(String text){return text.matches(".+#[0-9]{4}");}
+    static boolean exact(String text){return text.matches("[^#\\p{Cntrl}]{1,85}#[0-9]{4}")&&text.equals(text.trim());}
     static String clean(String q){return q.replaceAll("^\\[|\\]$","").trim();}
     void render(){
         generation++;
@@ -66,7 +66,7 @@ final class Explorer {
         if(q.isEmpty()||compare&&(!exact(q)||!exact(h.second))){
             if(compare){
                 LinkedHashSet<String> recent=new LinkedHashSet<>();if(!h.me().isEmpty())recent.add(h.me());
-                recent.addAll(h.stars(false));for(Player p:a.data.active())recent.add(p.tag());
+                recent.addAll(h.stars(false));for(Player p:a.data.active())if(exact(p.tag()))recent.add(p.tag());
                 if(!recent.isEmpty()){a.heading("Quick pick");MainActivity.Flow flow=a.new Flow();a.body.addView(flow);
                     for(String tag:recent){if(flow.getChildCount()>=20)break;
                         flow.addView(a.chip(tag,false,()->{
@@ -164,26 +164,46 @@ final class Explorer {
         }
     }
     void compare(LinearLayout l,String[] ids,String[] terms,List<List<JSONObject>> rows){
-        if(!any(rows))return;
         LinearLayout names=a.box(true);l.addView(names);
-        for(String term:terms){
-            TextView text=a.center(term,15,680,a.c.ink);a.pad(text,4,9);a.touch(text,a.c.wash,10,0,()->h.lookup(term,false,h.season));
-            names.addView(text,a.weight());if(names.getChildCount()==1)a.gap(names,8);
+        int[] wins={0,0},boards={0,0};int shared=0;
+        for(int i=0;i<ids.length;i++){
+            List<JSONObject> left=rows.get(i),right=rows.get(i+ids.length);
+            if(!left.isEmpty())boards[0]++;if(!right.isEmpty())boards[1]++;
+            if(left.isEmpty()||right.isEmpty())continue;
+            shared++;int diff=Integer.compare(left.get(0).optInt("rank"),right.get(0).optInt("rank"));
+            if(diff!=0)wins[diff<0?0:1]++;
         }
+        for(int i=0;i<2;i++){
+            String term=terms[i];LinearLayout pane=a.box(false);a.pad(pane,8,13);
+            a.touch(pane,a.c.surface,13,a.c.border,()->h.lookup(term,false,h.season));
+            pane.addView(a.center(term,15,680,a.c.ink));a.space(pane,7);
+            pane.addView(a.center(boards[i]+" boards",13,600,a.c.muted));
+            if(shared>0)pane.addView(a.center("Ahead in "+wins[i],16,740,a.c.signal));
+            names.addView(pane,a.weight());if(i==0)a.gap(names,8);
+        }
+        a.description(l,shared==0?"No shared boards found. Try another season.":"Higher placements across "+shared+" shared "+(shared==1?"board":"boards"));
+        String[] metrics={"rank","league","rankScore","cashouts","fans","points","score","tournamentWins","fame","xp","level","change","sponsor","clubTag","currentProgress","goal"};
+        String[] labels={"Place","League","Rank score","Cashout","Fans","Points","Score","Wins","Fame","XP","Level","24h","Sponsor","Club","Progress","Goal"};
         for(int i=0;i<ids.length;i++){
             List<JSONObject> x=rows.get(i),y=rows.get(i+ids.length);if(x.isEmpty()&&y.isEmpty())continue;
-            a.space(l,10);LinearLayout box=a.card(l);a.pad(box,8,12);box.addView(a.center(Stats.title(ids[i]),14,640,a.c.muted));a.space(box,7);
-            LinearLayout sides=a.box(true);box.addView(sides);
-            for(List<JSONObject> side:Arrays.asList(x,y)){
-                LinearLayout col=a.box(false);a.pad(col,4,3);sides.addView(col,a.weight());
-                if(side.isEmpty()){col.addView(a.center("—",20,600,a.c.muted));continue;}
-                JSONObject item=side.get(0);List<JSONObject> other=side==x?y:x;
-                boolean ahead=!other.isEmpty()&&item.optInt("rank")<other.get(0).optInt("rank");
-                col.addView(a.center("#"+Stats.number(item.optLong("rank")),20,720,ahead?a.c.signal:a.c.ink));
-                col.addView(a.center(Stats.metric(item,true),13,550,a.c.ink));String label=Stats.label(item);
-                if(!label.isEmpty())col.addView(a.center(label,12,450,a.c.muted));
+            LinearLayout box=a.card(l);a.pad(box,10,13);
+            TextView heading=a.title(Stats.title(ids[i]),21,a.c.signal);heading.setGravity(Gravity.CENTER);box.addView(heading);a.space(box,9);
+            JSONObject[] pair={x.isEmpty()?new JSONObject():x.get(0),y.isEmpty()?new JSONObject():y.get(0)};
+            for(int j=0;j<metrics.length;j++){
+                String key=metrics[j];if(pair[0].isNull(key)&&pair[1].isNull(key))continue;
+                a.rule(box);LinearLayout line=a.box(true);box.addView(line);a.pad(line,0,10);
+                for(int side=0;side<2;side++){
+                    if(side==1)line.addView(a.center(labels[j],12,520,a.c.muted),a.lp(a.d(86),H));
+                    JSONObject row=pair[side],other=pair[1-side];
+                    boolean numeric=j!=1&&j!=12&&j!=13;
+                    String v=Stats.value(row,key);
+                    if(!v.isEmpty()&&numeric)v=(j==0?"#":j==3?"$":j==11&&row.optLong(key)>0?"+":"")+Stats.number(row.optLong(key));
+                    boolean better=numeric&&!row.isNull(key)&&!other.isNull(key)&&(j==0?row.optLong(key)<other.optLong(key):row.optLong(key)>other.optLong(key));
+                    line.addView(a.center(v.isEmpty()?"—":v,15,680,better?a.c.signal:a.c.ink),a.weight());
+                }
             }
+            a.space(l,10);
         }
-        a.description(l,"A dash means no published result was returned. Tap a name to see their profile.");
+        a.description(l,"Only published metrics appear. A dash means no data.");
     }
 }

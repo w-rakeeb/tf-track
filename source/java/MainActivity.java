@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
     boolean boardFromMore;
     boolean editingRank;
     String rankOrigin="";
-    static final String VERSION="1.5.0";
+    static final String VERSION="1.6.0";
     final Handler main=new Handler(Looper.getMainLooper());
     final Runnable auto=()->sync(false);
     final LinkedHashMap<String,EditText> inputs=new LinkedHashMap<>();
@@ -238,6 +238,17 @@ public final class MainActivity extends Activity {
     }
     void choice(String title,String[] options,int selected,IntConsumer change){
         LinearLayout l=panel(title);
+        if(options.length>=4){
+            LinearLayout line=null;
+            for(int i=0;i<options.length;i++){
+                int k=i;
+                if(i%2==0){line=box(true);line.setBaselineAligned(false);l.addView(line);space(l,8);}else gap(line,8);
+                TextView cell=center(options[i],14,640,k==selected?c.onAccent:c.ink);cell.setMinHeight(d(49));pad(cell,7,9);
+                touch(cell,k==selected?c.accent:c.raised,11,k==selected?0:c.border,()->{close();change.accept(k);});
+                line.addView(cell,weight());if(i%2==0&&i==options.length-1)line.addView(new Space(this),weight());
+            }
+            show();return;
+        }
         for(int i=0;i<options.length;i++){
             int k=i;row(l,null,options[i],null,i==selected?CHECK:null,()->{close();change.accept(k);});
         }show();
@@ -248,9 +259,9 @@ public final class MainActivity extends Activity {
         r.addView(button(yes,null,true,()->{close();act.run();}),weight());l.addView(r);show();
     }
 
-    @Override protected void onDestroy(){hub.directory.dispose();super.onDestroy();}
+    @Override protected void onDestroy(){hub.directory.dispose();hub.web.dispose();super.onDestroy();}
     void render(boolean retain){
-        hub.directory.dispose();
+        hub.directory.dispose();hub.web.dispose();
         hub.explorer.generation++;keyboardOff();int y=retain&&scroller!=null?scroller.getScrollY():0;
         inputs.clear();theme=prefs.getInt("font",0);
         family=getResources().getFont(typeIds[theme]);
@@ -346,6 +357,7 @@ public final class MainActivity extends Activity {
         LinearLayout bar=box(true);
         TextView all=text(filters.active()?"Filters  ·  "+filters.count():star?"Starred":tab==1?"Latest sessions":sorts[sort],14,650,c.ink);single(all);
         touch(all,0,8,0,this::filters);all.setMinHeight(d(46));bar.addView(all,weight());
+        LinearLayout tools=box(true);tools.setBackground(shape(c.surface,14,c.border));pad(tools,3,3);bar.addView(tools);
         Glyph.Mark[] icons={star?SAVED:STAR,CARDS,APPS,LIST};
         String[] actions={"Starred only","Cards","Grid","List"};
         for(int i=0;i<(tab==0?4:1);i++){
@@ -357,28 +369,39 @@ public final class MainActivity extends Activity {
             boolean selected=i==0?star:mode==i-1;
             b.setSelected(selected);pad(b,11,11);b.setColorFilter(selected?(i==0?0xffffb93d:c.signal):c.muted);
             if(selected)b.setBackground(shape(c.wash,11,0));
-            gap(bar,2);bar.addView(b,lp(d(42),d(42)));
+            if(i==1){View rule=new View(this);rule.setBackgroundColor(c.border);tools.addView(rule,lp(d(1),d(21)));}tools.addView(b,lp(d(42),d(42)));
         }
-        bar.setMinimumHeight(d(54));
+        bar.setMinimumHeight(d(68));
         body.addView(bar);list=box(false);body.addView(list);refresh();
     }
+    void quickAdd(){
+        if(tab==0){edit(null);return;}
+        LinearLayout panel=panel("Log a session");
+        if(data.active().isEmpty())row(panel,PLUS,"Add a player first",null,CHEVRON,()->{close();edit(null);});
+        for(Player player:data.active())row(panel,PERSON,player.tag(),discord(player),CHEVRON,()->{close();log(player);});
+        show();
+    }
     void navigation(){
-        LinearLayout nav=box(true);nav.setBaselineAligned(false);pad(nav,6,6);nav.setBackground(shape(c.surface,0,0));
+        LinearLayout nav=box(true);nav.setBaselineAligned(false);pad(nav,7,7);nav.setBackground(shape(c.surface,23,c.border));nav.setElevation(d(7));
         String[] titles={"Roster","History","Ranks","More"};
         Glyph.Mark[] glyphs={TEAM,CLOCK,TROPHY,APPS};
         int active=page==8?2:page==9?3:tab;
         for(int i=0;i<4;i++){
             int k=i;int color=active==i?c.signal:c.muted;
-            LinearLayout b=box(false);b.setGravity(Gravity.CENTER);ImageView mark=icon(glyphs[i],color,23);b.addView(mark);space(b,3);
+            LinearLayout b=box(false);b.setGravity(Gravity.CENTER);ImageView mark=icon(glyphs[i],color,25);b.addView(mark);space(b,3);
             TextView label=center(titles[i],12,650,color);label.setMaxLines(1);label.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,2);b.addView(label,lp(W,d(18)));b.setMinimumHeight(d(54));b.setSelected(i==active);
             touch(b,k==active?c.wash:0,13,0,()->{
                 if(active==k){scroller.smoothScrollTo(0,0);return;}
                 if(k==3){hub.home();return;}if(k==2){board.open("",false);return;}
                 tab=k;limit=36;scrollHome=0;go(0);Motion.enter(body,d(14));
-            });nav.addView(b,new LinearLayout.LayoutParams(0,d(56),1));
+            });nav.addView(b,new LinearLayout.LayoutParams(0,d(60),1));
         }
-        gap(nav,5);ImageView add=icon(PLUS,c.onAccent,48);pad(add,11,11);add.setContentDescription("Add player");
-        touch(add,c.accent,15,0,()->edit(null));nav.addView(add,lp(d(48),d(48)));gap(nav,4);root.addView(nav,lp(W,H));
+        LinearLayout dock=box(true);pad(dock,12,9);dock.addView(nav,weight());
+        if(page==0){
+            gap(dock,10);ImageView add=icon(PLUS,c.onAccent,56);pad(add,14,14);add.setContentDescription(tab==0?"Add player":"Log session");
+            touch(add,c.accent,20,0,this::quickAdd);add.setElevation(d(6));dock.addView(add,lp(d(58),d(58)));
+        }
+        root.addView(dock,lp(W,H));
     }
     void filters(){filters.open();}
     ArrayList<Player> matches(){
@@ -395,7 +418,7 @@ public final class MainActivity extends Activity {
             TreeMap<String,Player> timeline=new TreeMap<>(Collections.reverseOrder());
             for(Player p:rows)for(String k:p.logs())if(filters.session(p.get(k)))timeline.put(k,p);
             int n=0;for(String k:timeline.keySet()){if(++n>limit)break;historyRow(list,timeline.get(k),k,true);}
-            if(n==0){if(filters.active()||star||!query.isEmpty()){empty("No matching sessions","Try another mode or keyword.");list.addView(button("Clear filters",REFRESH,false,()->{reset();tab=1;render(false);}));}else empty("No sessions yet","Open a player and tap Log games to record a session.");}more(timeline.size());return;
+            if(n==0){if(filters.active()||star||!query.isEmpty()){empty("No matching sessions","Try another mode or keyword.");list.addView(button("Clear filters",REFRESH,false,()->{reset();tab=1;render(false);}));}else empty("No sessions yet","Tap + to log a session with a player.");}more(timeline.size());return;
         }
         if(rows.isEmpty()){
             if(data.active().isEmpty()){
@@ -420,8 +443,6 @@ public final class MainActivity extends Activity {
     View avatar(Player p,int size){
         Bitmap face=face(p);
         if(face!=null){ImageView i=new ImageView(this);i.setBackground(shape(c.raised,12,0));i.setClipToOutline(true);i.setScaleType(ImageView.ScaleType.CENTER_CROP);i.setImageBitmap(face);return i;}
-        int rank=badge(p.tags(6).isEmpty()?"":p.tags(6).get(0));
-        if(rank!=0){ImageView i=new ImageView(this);i.setImageResource(rank);i.setContentDescription(p.tags(6).get(0));return i;}
         int index=Math.floorMod(p.tag().hashCode(),6);int color=dark?new int[]{0xffff7688,0xffffca60,0xff6ec9ff,0xffc2a1ff,0xff84e2b8,0xffffa073}[index]:Palette.day[index];
         TextView letter=title(p.tag().substring(0,p.tag().offsetByCodePoints(0,1)),size*2/3,color);letter.setGravity(Gravity.CENTER);
         letter.setBackground(shape(Motion.blend(c.surface,color,.14f),11,0));return letter;
@@ -443,7 +464,7 @@ public final class MainActivity extends Activity {
         LinearLayout tile=box(false);tile.setPadding(d(13),d(compact?7:12),d(7),d(compact?7:13));
         touch(tile,c.surface,14,c.border,()->view(p));
         LinearLayout top=box(true);int size=compact?35:43;top.addView(avatar(p,size),lp(d(size),d(size)));gap(top,11);
-        LinearLayout who=box(false);TextView name=text(p.tag(),grid?15:17,720,c.ink);single(name);
+        LinearLayout who=box(false);TextView name=text(p.tag(),grid?15:17,720,c.ink);name.setContentDescription(p.tag());
         who.addView(name);space(who,3);String contact=discord(p);
         if(!grid&&!compact&&!p.get("display").isEmpty()&&!p.get("user").isEmpty())contact=p.get("display")+"  ·  "+contact;
         TextView user=text(contact,13,470,c.muted);single(user);
@@ -460,7 +481,10 @@ public final class MainActivity extends Activity {
             if(count>0){space(tile,10);tile.addView(f);}
             if(p.games()>0||!p.get("points").isEmpty()||!p.tags(6).isEmpty()){
                 space(tile,8);String rank=p.tags(6).isEmpty()?"":p.tags(6).get(0)+"   /   ";
-                tile.addView(text(rank+p.games()+(p.games()==1?" game":" games")+(p.get("points").isEmpty()?"":"   /   "+points(p.get("points"))+" RS"),12,600,c.muted));
+                LinearLayout line=box(true);tile.addView(line);
+                int medal=p.tags(6).isEmpty()?0:badge(p.tags(6).get(0));
+                if(medal!=0){ImageView badge=new ImageView(this);badge.setImageResource(medal);line.addView(badge,lp(d(24),d(24)));gap(line,6);}
+                line.addView(text(rank+p.games()+(p.games()==1?" game":" games")+(p.get("points").isEmpty()?"":"   /   "+points(p.get("points"))+" RS"),12,600,c.muted),weight());
             }
         }
         return tile;
@@ -606,7 +630,7 @@ public final class MainActivity extends Activity {
     }
     void editor(){
         LinearLayout info=block("Identity");
-        field(info,"tag","Embark ID  ·  required",90);
+        field(info,"tag","Embark ID  ·  Name#0000",90);
         LinearLayout identity=box(true);identity.addView(icon(DISCORD,dark?0xff9ca9ff:0xff505cd6,22));gap(identity,8);
         identity.addView(text("Discord",16,650,c.ink),weight());
         TextView pic=text(face(draft)==null?"Add photo":"Change photo",14,630,c.signal);pad(pic,5,12);touch(pic,0,8,0,this::choosePhoto);identity.addView(pic);
@@ -671,7 +695,7 @@ public final class MainActivity extends Activity {
         });
     }
     void commit(){
-        capture();if(draft.tag().isEmpty()){inputs.get("tag").setError("Enter an Embark ID");scroller.smoothScrollTo(0,0);return;}
+        capture();if(!Explorer.exact(draft.tag())){inputs.get("tag").setError("Use Name#0000 including all four digits");scroller.smoothScrollTo(0,0);return;}
         Player other=data.byTag(draft.tag());
         if(other!=null&&!draft.id.equals(other.id)){message("This Embark ID is already saved");return;}
         for(String k:draft.fields.keySet())if(!k.equals("photo")&&draft.get(k).length()>5000){message("Too many tags in one field");return;}
@@ -726,7 +750,8 @@ public final class MainActivity extends Activity {
         for(int i=0;i<3;i++){
             LinearLayout col=box(false);stats.addView(col,weight());
             if(i>0)col.setPadding(d(2),0,d(2),0);
-            TextView t=center(values[i],16,710,c.ink);t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);col.addView(t);space(col,3);col.addView(center(labels[i],12,550,c.muted));
+            TextView t=center(values[i],16,710,c.ink);
+            if(i==2&&badge(values[i])!=0){Drawable medal=getDrawable(badge(values[i]));medal.setBounds(0,0,d(20),d(20));t.setCompoundDrawables(medal,null,null,null);t.setCompoundDrawablePadding(d(3));}t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);col.addView(t);space(col,3);col.addView(center(labels[i],12,550,c.muted));
         }
         return stats;
     }
@@ -744,9 +769,9 @@ public final class MainActivity extends Activity {
     }
     void traits(LinearLayout parent,Player p){
         LinearLayout r=card(parent);
-        for(int i=0;i<7;i++)trait(r,GROUPS[i],p.tags(i),i);
+        for(int i=0;i<7;i++)if(i!=6||p.tags(i).size()>1)trait(r,GROUPS[i],p.tags(i),i);
         for(String k:p.extras())trait(r,k.substring(6),Arrays.asList(p.get(k).split(SEP)),2);
-        if(r.getChildCount()==0)r.setVisibility(View.GONE);
+        if(r.getChildCount()==0)r.setVisibility(View.GONE);else {int index=parent.indexOfChild(r);TextView t=title("Player report",22,c.ink);pad(t,0,10);parent.addView(t,index);}
     }
     LinearLayout profileName(Player p,boolean controls){
         LinearLayout r=box(true);pad(r,3,10);
@@ -765,8 +790,9 @@ public final class MainActivity extends Activity {
         return r;
     }
     void profile(Player p){
-        body.addView(banner(p.tags(6).isEmpty()?"Profile":p.tags(6).get(0),p.get("points").isEmpty()?"THE FINALS   /   TF TRACK":points(p.get("points"))+" RS   /   TF TRACK",true),lp(W,d(95)));
-        body.addView(profileName(p,true));body.addView(summary(p));space(body,10);traits(body,p);
+        String build=String.join(" / ",p.tags(3));
+        body.addView(banner(p.tag(),build.isEmpty()?"THE FINALS   /   TF TRACK":build,true),lp(W,d(105)));
+        body.addView(profileName(p,true));body.addView(summary(p));traits(body,p);
         String id=discordId(p.get("discord"));
         if(!id.isEmpty()||!p.get("user").isEmpty()){
             space(body,10);LinearLayout l=card(body);
@@ -774,6 +800,7 @@ public final class MainActivity extends Activity {
                 if(id.isEmpty())copy(p.get("user"));else open("https://discord.com/users/"+id);
             });
         }
+        if(!Explorer.exact(p.tag()))row(card(body),EDIT,"Complete Embark ID","Add the missing four-digit code",CHEVRON,()->edit(p));
         if(!p.get("notes").isEmpty())block("Notes").addView(text(p.get("notes"),15,460,c.ink));
         space(body,12);LinearLayout actions=box(true);body.addView(actions);
         actions.addView(button("Ranks",TROPHY,false,()->board.open(p.tag(),true)),weight());gap(actions,8);
@@ -784,8 +811,8 @@ public final class MainActivity extends Activity {
             Player x=p.copy();x.put("removed","yes");save(x);go(0);
         }));
     }
-    Bitmap cardImage(Player p,boolean notes,boolean discord,boolean night){
-        LinearLayout layout=new Pass(this,p,night).layout(notes,discord);
+    Bitmap cardImage(Player p,boolean[] flags){
+        LinearLayout layout=new Pass(this,p,flags[2]).layout(flags);
         int width=d(372);layout.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
         int height=layout.getMeasuredHeight();layout.layout(0,0,width,height);
         float scale=Math.min(1080f/width,6000f/height);
@@ -793,20 +820,24 @@ public final class MainActivity extends Activity {
         Canvas canvas=new Canvas(image);canvas.scale(scale,scale);layout.draw(canvas);return image;
     }
     void shareImage(Player p){
+        if(!Explorer.exact(p.tag())){message("Add the four-digit code before sharing");edit(p);return;}
         LinearLayout l=panel("Share player card");ImageView preview=new ImageView(this);preview.setAdjustViewBounds(true);
-        preview.setMaxHeight(d(355));preview.setScaleType(ImageView.ScaleType.FIT_CENTER);l.addView(preview,lp(W,H));
-        boolean[] flags={false,true,false};Bitmap[] bitmap={null};
-        Runnable refresh=()->{bitmap[0]=cardImage(p,flags[0],flags[1],flags[2]);preview.setImageBitmap(bitmap[0]);};
+        preview.setMaxHeight(d(302));preview.setScaleType(ImageView.ScaleType.FIT_CENTER);l.addView(preview,lp(W,H));
+        boolean[] flags=new boolean[15];Arrays.fill(flags,true);flags[0]=flags[2]=flags[14]=false;
+        Bitmap[] bitmap={null};
+        Runnable refresh=()->{bitmap[0]=cardImage(p,flags);preview.setImageBitmap(bitmap[0]);};
         refresh.run();space(l,10);
-        l.addView(segments(new String[]{"Arena","After dark"},0,i->{flags[2]=i==1;refresh.run();}));
-        LinearLayout checks=box(true);l.addView(checks);
-        for(int i=0;i<2;i++){
-            if(i==0&&p.get("notes").isEmpty()||i==1&&p.get("user").isEmpty()&&p.get("display").isEmpty())continue;
-            int k=i;CheckBox option=new CheckBox(this);option.setText(i==0?"Personal notes":"Discord");option.setChecked(flags[k]);option.setTextColor(c.ink);
-            option.setButtonTintList(ColorStateList.valueOf(c.signal));option.setMinHeight(d(45));
-            option.setOnCheckedChangeListener((v,on)->{flags[k]=on;refresh.run();});checks.addView(option,weight());
+        l.addView(segments(new String[]{"Arena","After dark"},0,i->{flags[2]=i==1;refresh.run();}));space(l,7);
+        l.addView(segments(new String[]{"Compact","Spotlight"},0,i->{flags[14]=i==1;refresh.run();}));
+        description(l,"Include on card");Flow checks=new Flow();l.addView(checks);
+        for(int i:new int[]{3,4,5,1,13,6,7,8,9,10,11,12,0}){
+            if(i==0&&p.get("notes").isEmpty()||i==1&&p.get("user").isEmpty()&&p.get("display").isEmpty()
+               ||i==13&&(face(p)==null||p.get("user").isEmpty()&&p.get("display").isEmpty())||i>=6&&i<=11&&p.tags(i-6).isEmpty()||i==12&&p.extras().isEmpty())continue;
+            int k=i;String label=i>=6&&i<=11?GROUPS[i-6]:i==12?"Custom fields":i==13?"Discord photo":new String[]{"Notes","Discord","","Rank","Score","Games"}[i];
+            TextView opt=chip(label,flags[i],()->{});checks.addView(opt);
+            opt.setOnClickListener(v->{flags[k]=!flags[k];opt.setTextColor(flags[k]?c.onAccent:c.ink);opt.setBackground(shape(flags[k]?c.accent:c.raised,10,0));refresh.run();});
         }
-        description(l,"Check the details above before sharing.");
+        space(l,12);
         l.addView(button("Share image",SHARE,true,()->{
             close();sendImage(bitmap[0]);
         }));show();
@@ -890,12 +921,12 @@ public final class MainActivity extends Activity {
     void guide(){
         body.addView(banner("Field guide","TF TRACK   /   Basics",false),lp(W,d(112)));
         for(String[] item:new String[][]{
-            {"Add a player","Enter an Embark ID, then tap any number of tags. Tap again to remove one. Type your own label and tap +."},
+            {"Add a player","Enter the full Name#0000 ID, then tap any number of tags. Tap again to remove one. Type your own label and tap +."},
             {"Bring over notes","Paste blocks that start with Embark ID. Use one labeled field per line. Existing IDs are skipped."},
             {"Find teammates","Search names, usernames and notes. Tap the sliders for tags and sorting. The star narrows the list to favorites."},
             {"Custom fields","Open a rating to select several tags. Hold a custom tag to remove it. Add a custom field for your own categories."},
             {"More","Find players and clubs, compare results or save favorites. Set your public Embark ID under My profile. It does not verify account ownership."},
-            {"Teams & cards","Build lineups by game mode and design a PNG identity card. Teams, card designs, favorites and your own ID stay on this device."},
+            {"Teams & cards","Save up to five teams here. Create a code to share the lineup, or join by code. Only the leader’s device can edit a shared team. Refresh a team to see changes. In Ranks, open an entry and tap Make a card to design a PNG."},
             {"Filters","Select tags in multiple categories. A player needs a match in each selected category. The game-mode filter also narrows session history."},
             {"Leaderboard","Open Ranks to search the published crossplay standings. Tap a result to review or save it. Only players in the published rankings appear."},
             {"Player cards","Choose Arena or After dark in the share preview. Turn off Discord to omit contact details. Personal notes are off by default."},
@@ -927,6 +958,7 @@ public final class MainActivity extends Activity {
         e.setMinLines(6);e.setMaxLines(11);e.setGravity(Gravity.TOP);e.setBackground(shape(c.raised,11,0));l.addView(e);space(l,14);
         l.addView(button("Review import",COPY,true,()->{
             Roster r=paste(value(e));int before=r.active().size();
+            for(Player p:r.active())if(!Explorer.exact(p.tag())){message("Add the #0000 code for "+p.tag());return;}
             r.all.values().removeIf(p->data.byTag(p.tag())!=null);
             if(r.all.isEmpty()){message(before==0?"Start each player with Embark ID:":"Those players are already saved");return;}
             try{Roster.decode(r.encode());}catch(Exception ex){message("Check your input for oversized fields");return;}

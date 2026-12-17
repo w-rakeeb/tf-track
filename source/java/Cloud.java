@@ -35,6 +35,9 @@ final class Cloud {
         }
     }
     static JSONObject request(String url,JSONObject body)throws Exception{
+        return request(url,body,1600000);
+    }
+    static JSONObject request(String url,JSONObject body,int limit)throws Exception{
         HttpURLConnection con=(HttpURLConnection)new URL(url).openConnection();
         con.setRequestProperty("User-Agent","TF-TRACK-Android");con.setConnectTimeout(9000);con.setReadTimeout(26000);con.setUseCaches(false);
         con.setInstanceFollowRedirects(false);
@@ -45,7 +48,7 @@ final class Cloud {
             }
             int status=con.getResponseCode();
             if(status!=200)throw new IOException("HTTP "+status);
-            return new JSONObject(read(con.getInputStream(),1600000));
+            return new JSONObject(read(con.getInputStream(),limit));
         }finally{con.disconnect();}
     }
     static byte[] digest(String purpose,String code)throws Exception{

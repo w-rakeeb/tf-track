@@ -42,6 +42,14 @@ public class RosterTest {
         assert Stats.path(0,"ce48","crossplay").endsWith("/community-event/ce48");
         assert Stats.metric(new org.json.JSONObject().put("cashouts",4294967295L),false).equals("$4,294,967,295");
         assert Explorer.exact("Demo#0235")&&!Explorer.exact("Demo#23");
+        assert !Explorer.exact("Alpha##0000")&&!Explorer.exact("#1234")&&!Explorer.exact("Long#01234");
+        org.json.JSONObject aa=new org.json.JSONObject().put("rank",1).put("name","Z#0001").put("change",-9).put("rankScore",900);
+        org.json.JSONObject bb=new org.json.JSONObject().put("rank",2).put("name","A#0001").put("change",19).put("rankScore",850);
+        assert Board.comparator(0,false).compare(aa,bb)<0&&Board.comparator(1,true).compare(aa,bb)>0;
+        assert Board.comparator(2,false).compare(aa,bb)>0&&Board.comparator(4,true).compare(aa,bb)<0;
+        team.owner=false;team.code="code";team.token="member";team.rev="version";
+        Teams.Team linked=new Teams.Team(team.array());assert !linked.owner&&linked.token.equals("member")&&linked.members.equals(team.members);
+        System.out.println("PASS  Full IDs, linked team roles, rank, movement, name and score sorting");
         assert Explorer.clean("[TEAM]").equals("TEAM");
         Player test=roundtrip.copy();test.put("log:1722222222222:22222222-2222-2222-2222-222222222222","3\n[Quick Cash] bridge");
         assert Filters.mode("1\nLegacy session").equals("Unspecified")&&test.matches("bridge");

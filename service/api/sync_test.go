@@ -25,3 +25,43 @@ func TestRoomProtection(t *testing.T) {
 		}
 	}
 }
+func TestTeam(t *testing.T) {
+	q := command{Code: strings.Repeat("A", 32), Token: strings.Repeat("B", 32), Action: "create", Lineup: lineup{Name: "Squad", Members: []string{"One#0123"}}}
+	if !q.valid() {
+		t.Fatal("validation")
+	}
+	_, old := apply(nil, q, "")
+	if old == nil || strings.Contains(string(old), "One#") {
+		t.Fatal("storage")
+	}
+	join := q
+	join.Action = "join"
+	join.ID = "Two#4321"
+	join.Token = strings.Repeat("C", 32)
+	r, newData := apply(old, join, "1")
+	if len(r.Team.Members) != 2 {
+		t.Fatal("join")
+	}
+	attack := join
+	attack.Action = "update"
+	attack.Rev = "2"
+	if _, data := apply(newData, attack, "2"); data != nil {
+		t.Fatal("member edit")
+	}
+	q.Action = "update"
+	if _, data := apply(newData, q, "2"); data != nil {
+		t.Fatal("conflict")
+	}
+	q.Rev = "2"
+	_, removed := apply(newData, q, "2")
+	if removed == nil {
+		t.Fatal("remove")
+	}
+	if _, data := apply(removed, join, "3"); data != nil {
+		t.Fatal("rejoin")
+	}
+	join.Action = "read"
+	if r, _ := apply(removed, join, "3"); r.Team != nil {
+		t.Fatal("read")
+	}
+}

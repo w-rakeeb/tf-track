@@ -4,6 +4,9 @@ package handler
 import (
 	"bytes"
 	"context"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
@@ -12,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 
@@ -28,13 +32,16 @@ const origin = "ssh://git@ssh.github.com:443/w-rakeeb/tf-track-vault.git"
 const github = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
 
 type request struct {
-	Key  string `json:"key"`
-	Base string `json:"base"`
-	Data []byte `json:"data"`
+	Team *command `json:"team"`
+	Key  string   `json:"key"`
+	Base string   `json:"base"`
+	Data []byte   `json:"data"`
 }
 type reply struct {
-	Rev  string `json:"rev"`
-	Data []byte `json:"data,omitempty"`
+	Team  *lineup `json:"team,omitempty"`
+	Error string  `json:"error,omitempty"`
+	Rev   string  `json:"rev"`
+	Data  []byte  `json:"data,omitempty"`
 }
 
 func digest(b []byte) string {
@@ -65,7 +72,12 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(400)
 		return
 	}
-	if !allowed(q.Key) {
+	if q.Team != nil {
+		if !q.Team.valid() || len(q.Data) != 0 || q.Key != "" {
+			w.WriteHeader(400)
+			return
+		}
+	} else if !allowed(q.Key) {
 		w.WriteHeader(403)
 		return
 	}
@@ -95,6 +107,9 @@ func exchange(ctx context.Context, q request) (reply, int) {
 		return reply{}, 502
 	}
 	path := digest([]byte(q.Key)) + ".bin"
+	if q.Team != nil {
+		path = "team-" + digest([]byte(q.Team.Code)) + ".bin"
+	}
 	f, err := fs.Open(path)
 	var old []byte
 	if err == nil {
@@ -107,6 +122,20 @@ func exchange(ctx context.Context, q request) (reply, int) {
 		return reply{}, 502
 	}
 	ver := digest(old)
+	var result reply
+	if q.Team != nil {
+		if len(old) == 0 && q.Team.Action == "create" {
+			files, err := fs.ReadDir(".")
+			if err != nil || len(files) > 512 {
+				return reply{Error: "Team storage full"}, 200
+			}
+		}
+		result, q.Data = apply(old, *q.Team, ver)
+		if q.Data == nil {
+			return result, 200
+		}
+		q.Base = ver
+	}
 	if len(q.Data) == 0 {
 		if q.Base == ver {
 			return reply{Rev: ver}, 200
@@ -144,5 +173,171 @@ func exchange(ctx context.Context, q request) (reply, int) {
 	if err = repo.PushContext(ctx, &git.PushOptions{Auth: auth}); err != nil {
 		return reply{}, 409
 	}
-	return reply{Rev: digest(q.Data)}, 200
+	result.Rev = digest(q.Data)
+	return result, 200
+}
+
+type lineup struct {
+	Name    string   `json:"name"`
+	Mode    int      `json:"mode"`
+	Members []string `json:"members"`
+}
+type command struct {
+	Action, Code, Token, Rev, ID string
+	Lineup                       lineup
+}
+type teamRecord struct {
+	Squad   lineup
+	Owner   string
+	Access  map[string]string
+	Removed map[string]bool
+}
+
+var codePattern = regexp.MustCompile("^[A-F0-9]{32}$")
+var playerPattern = regexp.MustCompile("^[^#\\x00-\\x1f]{1,85}#[0-9]{4}$")
+var slots = []int{3, 3, 3, 3, 5, 5, 8, 1, 5, 3, 8}
+
+func (q command) valid() bool {
+	if !codePattern.MatchString(q.Code) || !codePattern.MatchString(q.Token) || q.Code == q.Token {
+		return false
+	}
+	switch q.Action {
+	case "join":
+		return playerPattern.MatchString(q.ID) && strings.TrimSpace(q.ID) == q.ID
+	case "read", "leave", "delete":
+		return true
+	case "create", "update":
+		t := q.Lineup
+		if len(strings.TrimSpace(t.Name)) == 0 || len(t.Name) > 192 || t.Mode < 0 || t.Mode >= len(slots) || len(t.Members) < 1 || len(t.Members) > slots[t.Mode] {
+			return false
+		}
+		seen := map[string]bool{}
+		for _, id := range t.Members {
+			k := strings.ToLower(id)
+			if strings.TrimSpace(id) != id || !playerPattern.MatchString(id) || seen[k] {
+				return false
+			}
+			seen[k] = true
+		}
+		return true
+	}
+	return false
+}
+func apply(old []byte, q command, rev string) (reply, []byte) {
+	fail := func(s string) (reply, []byte) { return reply{Error: s}, nil }
+	// The vault stores ciphertext only. Neither the invitation nor device tokens are persisted there.
+	key := sha256.Sum256([]byte("squad-v1:" + q.Code))
+	block, _ := aes.NewCipher(key[:])
+	box, _ := cipher.NewGCM(block)
+	token := digest([]byte(q.Token))
+	t := teamRecord{Owner: token, Access: map[string]string{}, Removed: map[string]bool{}}
+	if len(old) > 0 {
+		n := box.NonceSize()
+		if len(old) < n {
+			return fail("Invalid team")
+		}
+		plain, err := box.Open(nil, old[:n], old[n:], nil)
+		if err != nil || json.Unmarshal(plain, &t) != nil || t.Owner == "" {
+			return fail("Team closed")
+		}
+	} else if q.Action != "create" {
+		return fail("Check your invitation code")
+	}
+	leader := token == t.Owner
+	member := t.Access[token]
+	result := reply{Team: &t.Squad, Rev: rev}
+	switch q.Action {
+	case "read":
+		if !leader && member == "" {
+			return fail("Membership ended")
+		}
+		return result, nil
+	case "create":
+		if len(old) > 0 {
+			if leader {
+				return result, nil
+			}
+			return fail("Code in use")
+		}
+		t.Squad = q.Lineup
+	case "join":
+		if leader || member != "" {
+			return result, nil
+		}
+		id := strings.ToLower(q.ID)
+		if t.Removed[id] {
+			return fail("Ask the leader to add you again")
+		}
+		for _, v := range t.Access {
+			if v == id {
+				return fail("Already joined on another device")
+			}
+		}
+		present := false
+		for _, v := range t.Squad.Members {
+			if strings.ToLower(v) == id {
+				present = true
+			}
+		}
+		if !present {
+			if len(t.Squad.Members) >= slots[t.Squad.Mode] {
+				return fail("Team is full")
+			}
+			t.Squad.Members = append(t.Squad.Members, q.ID)
+		}
+		t.Access[token] = id
+	case "update", "delete":
+		if !leader {
+			return fail("Only the leader can edit")
+		}
+		if q.Rev != rev {
+			return fail("Team changed. Refresh before editing.")
+		}
+		if q.Action == "delete" {
+			t = teamRecord{}
+			result.Team = nil
+			break
+		}
+		keep := map[string]bool{}
+		for _, id := range q.Lineup.Members {
+			k := strings.ToLower(id)
+			keep[k] = true
+			delete(t.Removed, k)
+		}
+		for _, id := range t.Squad.Members {
+			k := strings.ToLower(id)
+			if !keep[k] {
+				t.Removed[k] = true
+			}
+		}
+		if len(t.Removed) > 100 {
+			return fail("Create a new team to reset the removal list")
+		}
+		for k, v := range t.Access {
+			if !keep[v] {
+				delete(t.Access, k)
+			}
+		}
+		t.Squad = q.Lineup
+	case "leave":
+		if member == "" {
+			return fail("Membership ended")
+		}
+		delete(t.Access, token)
+		for i, v := range t.Squad.Members {
+			if strings.ToLower(v) == member {
+				t.Squad.Members = append(t.Squad.Members[:i], t.Squad.Members[i+1:]...)
+				break
+			}
+		}
+		result.Team = nil
+	default:
+		return fail("Invalid action")
+	}
+	plain, _ := json.Marshal(t)
+	nonce := make([]byte, box.NonceSize())
+	if _, err := rand.Read(nonce); err != nil {
+		return fail("Try again")
+	}
+	return result, box.Seal(nonce, nonce, plain, nil)
 }

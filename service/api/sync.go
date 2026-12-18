@@ -38,10 +38,15 @@ type request struct {
 	Data []byte   `json:"data"`
 }
 type reply struct {
-	Team  *lineup `json:"team,omitempty"`
-	Error string  `json:"error,omitempty"`
-	Rev   string  `json:"rev"`
-	Data  []byte  `json:"data,omitempty"`
+	Leader string   `json:"leader,omitempty"`
+	Self   string   `json:"self,omitempty"`
+	Joined []string `json:"joined,omitempty"`
+	Invite string   `json:"invite,omitempty"`
+	Paused bool     `json:"paused,omitempty"`
+	Team   *lineup  `json:"team,omitempty"`
+	Error  string   `json:"error,omitempty"`
+	Rev    string   `json:"rev"`
+	Data   []byte   `json:"data,omitempty"`
 }
 
 func digest(b []byte) string {
@@ -183,14 +188,16 @@ type lineup struct {
 	Members []string `json:"members"`
 }
 type command struct {
-	Action, Code, Token, Rev, ID string
-	Lineup                       lineup
+	Action, Code, Token, Rev, ID, Invite, Leader string
+	Lineup                                       lineup
 }
 type teamRecord struct {
-	Squad   lineup
-	Owner   string
-	Access  map[string]string
-	Removed map[string]bool
+	Leader, Invite string
+	Paused         bool
+	Squad          lineup
+	Owner          string
+	Access         map[string]string
+	Removed        map[string]bool
 }
 
 var codePattern = regexp.MustCompile("^[A-F0-9]{32}$")
@@ -201,10 +208,16 @@ func (q command) valid() bool {
 	if !codePattern.MatchString(q.Code) || !codePattern.MatchString(q.Token) || q.Code == q.Token {
 		return false
 	}
+	if q.Leader != "" && (!playerPattern.MatchString(q.Leader) || strings.TrimSpace(q.Leader) != q.Leader) {
+		return false
+	}
+	if q.Invite != "" && !codePattern.MatchString(q.Invite) {
+		return false
+	}
 	switch q.Action {
-	case "join":
+	case "join", "rename":
 		return playerPattern.MatchString(q.ID) && strings.TrimSpace(q.ID) == q.ID
-	case "read", "leave", "delete":
+	case "read", "leave", "delete", "rotate", "revoke":
 		return true
 	case "create", "update":
 		t := q.Lineup
@@ -246,23 +259,101 @@ func apply(old []byte, q command, rev string) (reply, []byte) {
 	leader := token == t.Owner
 	member := t.Access[token]
 	result := reply{Team: &t.Squad, Rev: rev}
+	describe := func() reply {
+		result.Leader = t.Leader
+		result.Paused = t.Paused
+		if leader {
+			result.Self = t.Leader
+			result.Invite = t.Invite
+		} else {
+			result.Self = t.Access[token]
+		}
+		for _, id := range t.Access {
+			result.Joined = append(result.Joined, id)
+		}
+		return result
+	}
+	contains := func(l lineup, id string) bool {
+		for _, v := range l.Members {
+			if strings.EqualFold(v, id) {
+				return true
+			}
+		}
+		return false
+	}
+	rotate := func() bool {
+		b := make([]byte, 16)
+		if _, err := rand.Read(b); err != nil {
+			return false
+		}
+		t.Invite = strings.ToUpper(hex.EncodeToString(b))
+		t.Paused = false
+		return true
+	}
 	switch q.Action {
 	case "read":
 		if !leader && member == "" {
 			return fail("Membership ended")
 		}
-		return result, nil
+		return describe(), nil
 	case "create":
 		if len(old) > 0 {
 			if leader {
-				return result, nil
+				return describe(), nil
 			}
 			return fail("Code in use")
 		}
+		if q.Leader != "" {
+			if !contains(q.Lineup, q.Leader) {
+				return fail("Include the leader in the lineup")
+			}
+			t.Leader = q.Leader
+			if !rotate() {
+				return fail("Try again")
+			}
+		}
 		t.Squad = q.Lineup
+	case "rotate", "revoke":
+		if !leader {
+			return fail("Only the leader can manage invitations")
+		}
+		if q.Rev != rev {
+			return fail("Refresh the team first")
+		}
+		if t.Leader == "" {
+			return fail("Set your leader ID first")
+		}
+		if q.Action == "revoke" {
+			t.Paused = true
+			t.Invite = ""
+		} else if !rotate() {
+			return fail("Try again")
+		}
+	case "rename":
+		if member == "" || leader {
+			return fail("Members only")
+		}
+		if q.Rev != rev {
+			return fail("Refresh the team first")
+		}
+		if t.Removed[strings.ToLower(q.ID)] || contains(t.Squad, q.ID) && !strings.EqualFold(q.ID, member) {
+			return fail("Choose another ID")
+		}
+		for i, v := range t.Squad.Members {
+			if strings.EqualFold(v, member) {
+				t.Squad.Members[i] = q.ID
+			}
+		}
+		t.Access[token] = strings.ToLower(q.ID)
 	case "join":
+		if t.Paused || subtle.ConstantTimeCompare([]byte(t.Invite), []byte(q.Invite)) != 1 {
+			return fail("Invitation inactive. Ask for a new code")
+		}
+		if strings.EqualFold(q.ID, t.Leader) {
+			return fail("That ID belongs to the leader")
+		}
 		if leader || member != "" {
-			return result, nil
+			return describe(), nil
 		}
 		id := strings.ToLower(q.ID)
 		if t.Removed[id] {
@@ -297,6 +388,20 @@ func apply(old []byte, q command, rev string) (reply, []byte) {
 			t = teamRecord{}
 			result.Team = nil
 			break
+		}
+		if q.Leader != "" {
+			if t.Leader != "" && !strings.EqualFold(q.Leader, t.Leader) {
+				return fail("Leader cannot be changed here")
+			}
+			for _, id := range t.Access {
+				if strings.EqualFold(id, q.Leader) {
+					return fail("This ID is already joined")
+				}
+			}
+			t.Leader = q.Leader
+		}
+		if t.Leader != "" && !contains(q.Lineup, t.Leader) {
+			return fail("Keep the leader in the lineup")
 		}
 		keep := map[string]bool{}
 		for _, id := range q.Lineup.Members {
@@ -339,5 +444,5 @@ func apply(old []byte, q command, rev string) (reply, []byte) {
 	if _, err := rand.Read(nonce); err != nil {
 		return fail("Try again")
 	}
-	return result, box.Seal(nonce, nonce, plain, nil)
+	return describe(), box.Seal(nonce, nonce, plain, nil)
 }

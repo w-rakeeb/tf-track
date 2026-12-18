@@ -65,3 +65,62 @@ func TestTeam(t *testing.T) {
 		t.Fatal("read")
 	}
 }
+func TestInvitationLifecycle(t *testing.T) {
+	owner := command{Code: strings.Repeat("A", 32), Token: strings.Repeat("B", 32), Action: "create", Leader: "One#0123", Lineup: lineup{Name: "Team", Members: []string{"One#0123"}}}
+	r, b := apply(nil, owner, "")
+	if !codePattern.MatchString(r.Invite) || r.Leader != owner.Leader {
+		t.Fatal("create")
+	}
+	user := command{Code: owner.Code, Token: strings.Repeat("C", 32), Action: "join", ID: owner.Leader, Invite: r.Invite}
+	if _, x := apply(b, user, ""); x != nil {
+		t.Fatal("claimed leader")
+	}
+	user.ID = "Two#2345"
+	r, b = apply(b, user, "")
+	if b == nil || r.Invite != "" || len(r.Joined) != 1 {
+		t.Fatal("join")
+	}
+	user.Action = "rotate"
+	if _, x := apply(b, user, ""); x != nil {
+		t.Fatal("member rotated")
+	}
+	owner.Action = "revoke"
+	r, b = apply(b, owner, "")
+	if !r.Paused {
+		t.Fatal("revoke")
+	}
+	third := user
+	third.Token = strings.Repeat("D", 32)
+	third.ID = "New#0234"
+	third.Action = "join"
+	if _, x := apply(b, third, ""); x != nil {
+		t.Fatal("revoked")
+	}
+	user.Action = "rename"
+	user.ID = "Alias#0987"
+	r, b = apply(b, user, "")
+	if r.Self != "alias#0987" {
+		t.Fatal("rename")
+	}
+	owner.Action = "rotate"
+	r, b = apply(b, owner, "")
+	if r.Paused || r.Invite == third.Invite {
+		t.Fatal("rotate")
+	}
+	if _, x := apply(b, third, ""); x != nil {
+		t.Fatal("old code")
+	}
+	third.Invite = r.Invite
+	if _, x := apply(b, third, ""); x == nil {
+		t.Fatal("new code")
+	}
+	user.Action = "read"
+	if r, _ := apply(b, user, ""); r.Team == nil {
+		t.Fatal("lost member")
+	}
+	owner.Action = "update"
+	owner.Lineup.Members = []string{"Alias#0987"}
+	if _, x := apply(b, owner, ""); x != nil {
+		t.Fatal("leader removed")
+	}
+}

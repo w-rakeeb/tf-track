@@ -96,11 +96,11 @@ final class Hub {
     void menu(){
         String name=me();
         FrameLayout hero=a.banner(name.isEmpty()?"My profile":name,name.isEmpty()?"Add your Embark ID  →":"View season stats  →",true);
-        hero.setClickable(true);hero.setOnClickListener(v->visit(PROFILE));a.body.addView(hero,a.lp(W,a.d(106)));
+        hero.setClickable(true);hero.setOnClickListener(v->visit(PROFILE));a.body.addView(hero,a.lp(W,a.d(82)));
         a.heading("Locker room");
         pair(TEAM,"Teams","Create or join",()->visit(TEAMS),CARDS,"Card studio","Create & share",()->visit(CARD));
         a.heading("Leaderboard");
-        pair(PERSON,"Players","Find a contestant",()->visit(PLAYERS),PRESET,"Clubs","Explore members",()->visit(CLUBS));a.space(a.body,10);
+        pair(PERSON,"Players","Search ID",()->visit(PLAYERS),PRESET,"Clubs","Members",()->visit(CLUBS));a.space(a.body,10);
         pair(ACTIVITY,"Compare","Head to head",()->visit(COMPARE),STAR,"Favorites","Players & clubs",()->visit(FAVORITES));
         a.space(a.body,10);
         a.row(a.card(a.body),TROPHY,"All standings","Seasons, modes & events",CHEVRON,()->a.board.open("",false));
@@ -115,11 +115,11 @@ final class Hub {
         tile(r,i,t,s,act);a.gap(r,10);tile(r,j,t2,s2,next);
     }
     void tile(LinearLayout r,Glyph.Mark i,String t,String s,Runnable act){
-        LinearLayout tile=a.box(false);a.touch(tile,a.c.surface,15,a.c.border,act);a.pad(tile,13,12);
-        LinearLayout line=a.box(true);tile.addView(line);ImageView symbol=a.icon(i,a.c.signal,34);a.pad(symbol,6,6);symbol.setBackground(a.shape(a.c.wash,10,0));line.addView(symbol,a.lp(a.d(36),a.d(36)));
-        line.addView(new Space(a),a.weight());line.addView(a.icon(CHEVRON,a.c.muted,15));a.space(tile,8);
-        tile.addView(a.title(t,22,a.c.ink));a.space(tile,2);tile.addView(a.text(s,12,480,a.c.muted));
-        tile.setMinimumHeight(a.d(113));r.addView(tile,a.weight());
+        LinearLayout tile=a.box(true);a.touch(tile,a.c.surface,12,a.c.border,act);a.pad(tile,11,9);
+        tile.addView(a.icon(i,a.c.signal,21));a.gap(tile,9);
+        LinearLayout labels=a.box(false);tile.addView(labels,a.weight());
+        labels.addView(a.title(t,18,a.c.ink));a.space(labels,2);labels.addView(a.text(s,11,480,a.c.muted));
+        tile.setMinimumHeight(a.d(59));r.addView(tile,a.weight());
     }
     EditText entry(LinearLayout l,String hint,String seed,int max){
         EditText e=a.input(hint,seed,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,max);
@@ -128,13 +128,14 @@ final class Hub {
     void profilePrompt(){
         LinearLayout l=a.panel("My profile");
         EditText e=entry(l,"Embark ID  •  Name#0000",me(),90);
-        a.description(l,"Saved on this device. We look up public standings without signing into Embark.");
+        a.space(l,9);EditText bio=entry(l,"Profile tagline (optional)",a.prefs.getString("bio",""),42);
+        a.description(l,"Local profile. Public standings don’t verify account ownership.");
         l.addView(a.button("Save profile",PERSON,true,()->{
             String id=a.value(e);if(!Explorer.exact(id)){e.setError("Use the full ID including # and four digits");return;}
-            a.prefs.edit().putString("localProfile",id).apply();a.close();redraw();
+            a.prefs.edit().putString("localProfile",id).putString("bio",a.value(bio)).apply();a.close();redraw();
         }));
         if(!me().isEmpty()){a.space(l,8);l.addView(a.button("Forget profile",null,false,()->{
-            a.prefs.edit().remove("localProfile").apply();a.close();redraw();
+            a.prefs.edit().remove("localProfile").remove("bio").apply();a.close();redraw();
         }));}a.show();
     }
     String key(boolean club){return club?"publicClubs":"publicPlayers";}

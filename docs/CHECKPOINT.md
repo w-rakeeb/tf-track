@@ -1,16 +1,18 @@
 # TF TRACK • Next milestone
 
-## Android 1.6
+## Android 1.7
 
 The roster works offline. Public GitHub releases supply updates. The data vault remains separate and private. The Vercel project deploys the **service** directory from **main**. Its root currently serves a small status page.
 
 ## Next Android review
 
-- Review Settings, My profile and Community. Confirm the name before changing the launcher art.
-- Evaluate verified team identity, leader recovery, invitation rotation, service capacity and abuse controls before wider rollout. The current five-team cap is local. Team IDs are self-reported.
+- Review Community and expanded profiles once reliable account data is available. Confirm the name before changing the launcher art.
+- Evaluate verified team identity, leader recovery, service capacity and abuse controls before wider rollout. The current five-team cap is local. Team IDs are self-reported.
 - Check small phones, tablets and enlarged text on more physical devices.
 
 ## Website planned next
+
+- Add shareable leaderboard card links for public results. Keep personal notes and private team IDs out of those links.
 
 - Preserve the TF TRACK logo, poster, colors and roster layouts. Add a responsive roster, player editor, match timeline and leaderboard search.
 - Join an existing encrypted room by code. Read the same profiles, photos, custom fields, session keys and per-field timestamps as Android.

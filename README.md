@@ -12,7 +12,7 @@ An Android roster, team planner and leaderboard companion for **THE FINALS**. Fi
 
 ### Play together
 
-- **More** · Save a local profile, explore clubs, compare two contestants and favorite public IDs. Create or join a team by invitation code, make a custom identity card or find creators and official channels.
+- **More** · Save a local profile, explore clubs, compare two contestants and favorite public IDs. Lead a team, manage invitation codes or join a lineup. Turn published standings into a customizable PNG and explore creators and official channels.
 - **Rankings** · Search players and clubs across all seasons or focus on one mode. Chart placements, explore club history and drill into a single season. Explore placements, platform aliases, club stats and member contributions from the [Enhanced Leaderboard API](https://api.the-finals-leaderboard.com/). Compare with [Embark’s standings](https://id.embark.games/the-finals/leaderboards/s12).
 - **Capture** an Embark ID, Discord details, callouts, builds, experience, league, points and notes. Choose multiple tags, hold to remove custom suggestions and add your own fields.
 - **Find** players by combining keyword, multi-select tags, custom fields and session mode. Star teammates and switch between cards, grid and compact rows.

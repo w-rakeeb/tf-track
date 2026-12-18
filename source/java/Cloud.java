@@ -73,16 +73,24 @@ final class Cloud {
         c.init(Cipher.DECRYPT_MODE,new SecretKeySpec(digest("data",code),"AES"),new GCMParameterSpec(128,b,0,12));
         return new String(c.doFinal(b,12,b.length-12),UTF_8);
     }
-    static Roster sync(String code,Roster local)throws Exception{
+    // The revision is safe to reuse only for the identical local snapshot and room.
+    private static String lastRoom="",lastRevision="",lastBody="";
+    static synchronized Roster sync(String code,Roster local)throws Exception{
         JSONObject q=new JSONObject().put("key",address(code));
+        String body=local.encode();
+        boolean unchanged=lastRoom.equals(q.getString("key"))&&lastBody.equals(body)&&!lastRevision.isEmpty();
+        if(unchanged)q.put("base",lastRevision);
         JSONObject result=request(HOST+"/api/sync",q);
+        String revision=result.getString("rev");
+        if(unchanged&&lastRevision.equals(revision))return local;
         String data=result.optString("data","");
         Roster upstream=data.isEmpty()?new Roster():Roster.decode(unseal(code,data));
         Roster combined=local.merged(upstream);
         if(!combined.encode().equals(upstream.encode())){
             q.put("base",result.getString("rev")).put("data",seal(code,combined.encode()));
-            request(HOST+"/api/sync",q).getString("rev");
+            revision=request(HOST+"/api/sync",q).getString("rev");
         }
+        lastRoom=q.getString("key");lastRevision=revision;lastBody=combined.encode();
         return combined;
     }
 }

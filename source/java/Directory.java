@@ -87,7 +87,6 @@ final class Directory {
             box.setOnCheckedChangeListener((v,on)->{strict=on;if(!name.isEmpty()&&name.equals(a.value(input)))h.redraw();});switches.addView(box,a.weight());
             if(name.isEmpty()){
                 Set<String> picks=new LinkedHashSet<>();if(!club&&!h.me().isEmpty())picks.add(h.me());picks.addAll(h.stars(club));
-                if(!club)for(Roster.Player p:a.data.active())if(Explorer.exact(p.tag()))picks.add(p.tag());
                 if(!picks.isEmpty()){a.space(a.body,9);MainActivity.Flow shortcuts=a.new Flow();a.body.addView(shortcuts);
                     for(String id:picks){if(shortcuts.getChildCount()>=6)break;shortcuts.addView(a.chip(id,false,()->open(id,club)));}}
             }

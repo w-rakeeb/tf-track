@@ -49,6 +49,14 @@ public class RosterTest {
         assert Board.comparator(2,false).compare(aa,bb)>0&&Board.comparator(4,true).compare(aa,bb)<0;
         team.owner=false;team.code="code";team.token="member";team.rev="version";
         Teams.Team linked=new Teams.Team(team.array());assert !linked.owner&&linked.token.equals("member")&&linked.members.equals(team.members);
+        org.json.JSONObject cardRow=new org.json.JSONObject().put("name","Demo#0123").put("league","Ruby").put("rank",3).put("rankScore",34000).put("clubTag","DEV");
+        String[] ranked=Studio.details(cardRow,"");
+        assert ranked[1].equals("[DEV]")&&ranked[3].equals("Ruby")&&ranked[5].equals("#3")&&ranked[6].equals("34,000 RS");
+        assert Studio.details(cardRow,"worldtour")[3].isEmpty();
+        linked.leader="One#0001";linked.self="Two#0002";linked.invite="second";linked.joined.add("Two#0002");
+        Teams.Team copyTeam=new Teams.Team(linked.array());assert copyTeam.invitation().equals("codesecond")&&copyTeam.joined.contains("two#0002")&&copyTeam.self.equals("Two#0002");
+        copyTeam.paused=true;assert copyTeam.invitation().isEmpty();
+        System.out.println("PASS  Board-specific cards and team invitation state");
         System.out.println("PASS  Full IDs, linked team roles, rank, movement, name and score sorting");
         assert Explorer.clean("[TEAM]").equals("TEAM");
         Player test=roundtrip.copy();test.put("log:1722222222222:22222222-2222-2222-2222-222222222222","3\n[Quick Cash] bridge");

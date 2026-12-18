@@ -29,9 +29,12 @@ final class Explorer {
         boolean mine=h.screen==PROFILE,compare=h.screen==COMPARE;
         String q=mine?h.me():h.term;
         if(mine){
-            a.body.addView(a.banner(q.isEmpty()?"My profile":q,"Local profile  /  Public stats",true),a.lp(W,a.d(113)));a.space(a.body,10);
+            String bio=a.prefs.getString("bio","");
+            a.body.addView(a.banner(q.isEmpty()?"My profile":q,q.isEmpty()?"Your contestant ID":bio.isEmpty()?"Local profile   /   Public stats":bio,true),a.lp(W,a.d(105)));a.space(a.body,9);
             if(!q.isEmpty()){
-                a.body.addView(a.button("View career",ACTIVITY,false,()->h.lookup(q,false,Stats.CURRENT)));a.space(a.body,12);
+                LinearLayout links=a.box(true);a.body.addView(links);
+                links.addView(a.button("Career",ACTIVITY,false,()->h.lookup(q,false,Stats.CURRENT)),a.weight());a.gap(links,8);
+                links.addView(a.button("Teams",TEAM,false,()->h.visit(TEAMS)),a.weight());a.space(a.body,14);
             }
             if(q.isEmpty()){a.description(a.body,"Enter your full Embark ID to see public results and add yourself to a team.");
                 a.body.addView(a.button("Add Embark ID",PLUS,true,h::profilePrompt));return;}
@@ -143,7 +146,24 @@ final class Explorer {
         for(int i=0;i<rows.size();i++)for(JSONObject item:rows.get(i))map.computeIfAbsent(Stats.value(item,"name"),k->new ArrayList<>()).add(i);
         String name=map.isEmpty()?q:map.keySet().iterator().next();
         tools(l,name,false);
-        if(mine){LinearLayout links=a.box(true);l.addView(links);links.addView(a.button("Card studio",null,false,()->h.visit(CARD,name,"",h.season)),a.weight());a.gap(links,8);links.addView(a.button("Teams",null,false,()->h.visit(TEAMS)),a.weight());a.space(l,10);}
+        if(mine&&!map.isEmpty()){
+            int best=-1,count=0;
+            for(int i=0;i<modes.length;i++)if(!rows.get(i).isEmpty()){
+                count++;
+                if(best<0||rows.get(i).get(0).optInt("rank")<rows.get(best).get(0).optInt("rank"))best=i;
+            }
+            int index=best;
+            JSONObject row=rows.get(index).get(0);
+            LinearLayout hero=a.card(l);
+            a.row(hero,TROPHY,"#"+Stats.number(row.optLong("rank"))+"   /   "+Stats.title(modes[index]),
+                "Best placement across "+count+(count==1?" board":" boards"),null,null);
+            a.rule(hero);
+            a.row(hero,CARDS,"Make a card",Stats.metric(row,false),CHEVRON,()->{
+                Runnable make=()->h.studio.importRow(row,h.season,modes[index]);
+                if(h.studio.hasDraft())a.confirm("Replace card draft?","Use your best placement for this season.","Replace",make);else make.run();
+            });
+            a.space(l,10);
+        }
         if(map.isEmpty())return;
         LinearLayout info=a.card(l);
         String[] fields={"clubTag","steamName","psnName","xboxName"},labels={"Club","Steam","PlayStation","Xbox"};

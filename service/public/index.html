@@ -1,4 +1,44 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TF TRACK</title>
-<style>body{margin:0;display:grid;place-items:center;background:#101115;color:#fff;font:16px system-ui;min-height:100svh}main{padding:28px}h1{font:italic 1000 clamp(48px,14vw,130px)/1 sans-serif;letter-spacing:-.07em;margin:16px 0}b{color:#ff3557}p{color:#b1b5c2}</style>
-<main><b>ANDROID &nbsp; / &nbsp; ROSTER SYNC</b><h1>TF TRACK</h1><p>Open the Android app to access your private roster.</p></main></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#141217" />
+    <title>TF TRACK · THE FINALS leaderboard and roster</title>
+    <meta
+      name="description"
+      content="Explore THE FINALS standings, compare players and clubs, make cards and manage your private roster across Android and the web."
+    />
+    <link rel="icon" href="/assets/tf.svg" />
+    <link rel="preload" href="/assets/arena.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="/site.css" />
+    <script defer src="/catalog.js"></script>
+    <script defer src="/storage.js"></script>
+    <script defer src="/core.js"></script>
+    <script defer src="/arena.js"></script>
+    <script defer src="/roster.js"></script>
+    <script defer src="/teams.js"></script>
+    <script defer src="/studio.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header></header>
+    <main>
+      <noscript
+        >Enable JavaScript to open TF TRACK or
+        <a href="https://github.com/w-rakeeb/tf-track/releases/latest">get the Android app</a>.</noscript
+      >
+    </main>
+    <footer class="wrap">
+      <span>TF TRACK by <a href="https://github.com/w-rakeeb">w-rakeeb</a> · Independent fan project</span
+      ><span
+        ><a href="https://the-finals-leaderboard.com/">Enhanced Leaderboard</a> ·
+        <a href="https://github.com/w-rakeeb/tf-track/blob/main/docs/CREDITS.md">Credits</a> ·
+        <a href="https://github.com/w-rakeeb/tf-track/releases/latest">Android app</a></span
+      >
+    </footer>
+    <nav id="mobile"></nav>
+    <dialog></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

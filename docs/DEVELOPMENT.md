@@ -35,3 +35,11 @@ Normalize the room code to 32 lowercase hex characters with no separators. All h
 - Custom labels use newline-delimited values under extra:FIELD keys. Optional photo fields hold a small base64 JPEG. Pre-1.1 clients reject these optional fields. The payload includes players with stable UUIDs, fields and per-field millisecond edit timestamps. Session keys contain a timestamp and UUID. Deletions retain a redacted marker for synchronization.
 
 Designed for small private groups. Maximum encrypted payload is 1 MiB per room. The function shallow-clones the vault into memory. Each changed snapshot creates a commit. Account limits for GitHub, function calls, compute and transfer still apply. There is no Vercel Blob, database, background polling service or paid storage integration.
+
+## Browser
+
+The website uses static HTML, CSS and classic scripts in **service/public**. Serve that directory at the root of a local HTTP server on localhost. No npm install, client secrets or build step is required. The sync function stays at **/api/sync**. Keep the Android update manifest at **/version.json**. Push a feature branch for a Vercel preview before fast-forwarding **main**. Never use real room credentials on preview deployments. Roll back web changes by reverting the web commit and pushing the revert.
+
+After the Android build has installed its pinned **work/json.jar**, set JAVA_HOME to JDK 21 and run **node tools/web-test.cjs** with Node 24 from the repo root. This offline check uses synthetic keys and snapshots in an ignored work directory. It compiles Android Cloud and Roster unchanged, checks two-way encrypted backup interoperability, simulates a concurrent update and tests deletion and restore. Run **go test ./...** in service for the sync function.
+
+The web catalog mirrors Stats, Roster and Community in the Android source. Keep the season lists, metric units, team slots, fields and presets aligned when changing those classes. Never put room codes or team keys into shareable card URLs.

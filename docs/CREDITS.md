@@ -18,3 +18,5 @@ TF TRACK is an independent fan utility by [w-rakeeb](https://github.com/w-rakeeb
 ## Artwork
 
 [Stage](https://images.squarespace-cdn.com/content/v1/62d66fa29e72c560f8efc020/ccfe61a5-9780-4e17-9715-7617bb91a6b2/S12_Keyart_BKG.png?format=1000w) · [Runner](https://images.squarespace-cdn.com/content/v1/62d66fa29e72c560f8efc020/fc2d42c1-375d-4de7-a1ac-56873bf29f24/Right+Pose.png?format=1000w) · [Champion](https://images.squarespace-cdn.com/content/v1/62d66fa29e72c560f8efc020/7c70de0d-9c13-4c9b-a536-0a8f722e2f3b/Vertical+Pose_Crop.png?format=1000w)
+
+Web controls use [Lucide](https://lucide.dev/) icons under their [bundled license](../service/public/assets/lucide-LICENSE.txt). Steam, PlayStation and Xbox marks are from [Simple Icons](https://simpleicons.org/). The browser uses optimized copies of the artwork and fonts above.

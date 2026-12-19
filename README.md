@@ -1,8 +1,8 @@
 # TF TRACK
 
-An Android roster, team planner and leaderboard companion for **THE FINALS**. Find a teammate by Embark ID, remember how they played, and pick up where you left off.
+An Android and web roster, team planner and leaderboard companion for **THE FINALS**. Find a teammate by Embark ID, remember how they played, and pick up where you left off.
 
-[**Download signed APK**](https://github.com/w-rakeeb/tf-track/releases/latest)　·　[Field guide](docs/GUIDE.md)　·　[Build & sync](docs/DEVELOPMENT.md)　·　[Credits](docs/CREDITS.md)　·　[Roadmap](docs/CHECKPOINT.md)
+[**Open website**](https://tf-track.vercel.app/)　·　[Website guide](docs/WEB.md)　·　[**Download signed APK**](https://github.com/w-rakeeb/tf-track/releases/latest)　·　[Field guide](docs/GUIDE.md)　·　[Build & sync](docs/DEVELOPMENT.md)　·　[Credits](docs/CREDITS.md)　·　[Roadmap](docs/CHECKPOINT.md)
 
 <p>
   <img src="docs/roster.png" width="31%" alt="Roster cards with league emblems and ratings" />

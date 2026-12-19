@@ -2,7 +2,7 @@
 
 ## Android 1.7
 
-The roster works offline. Public GitHub releases supply updates. The data vault remains separate and private. The Vercel project deploys the **service** directory from **main**. Its root currently serves a small status page.
+The roster works offline. Public GitHub releases supply updates. The data vault remains separate and private. The Vercel project deploys the **service** directory from **main**. Its root serves [TF TRACK on the web](https://tf-track.vercel.app/).
 
 ## Next Android review
 
@@ -10,11 +10,11 @@ The roster works offline. Public GitHub releases supply updates. The data vault 
 - Evaluate verified team identity, leader recovery, service capacity and abuse controls before wider rollout. The current five-team cap is local. Team IDs are self-reported.
 - Check small phones, tablets and enlarged text on more physical devices.
 
-## Website planned next
+## Website and Android interoperability
 
-- Add shareable leaderboard card links for public results. Keep personal notes and private team IDs out of those links.
+- [Website guide](WEB.md) · Public leaderboard card links, private rosters, session history, team invitations and settings are available.
 
-- Preserve the TF TRACK logo, poster, colors and roster layouts. Add a responsive roster, player editor, match timeline and leaderboard search.
+- Test additional phones and low-bandwidth connections. Explore offline loading of the web client.
 - Join an existing encrypted room by code. Read the same profiles, photos, custom fields, session keys and per-field timestamps as Android.
 - Use the existing sync protocol in [Development](DEVELOPMENT.md). Validate encryption, merging, conflict handling and backup interoperability with test data before connecting a real roster.
 - Keep keys and codes out of URLs, analytics, public source, deploy previews and server logs. Keep private storage separate from public application releases.

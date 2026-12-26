@@ -9,7 +9,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 
 final class Glyph extends Drawable {
-    enum Mark { PHONE, CLOCK, PLUS, CALENDAR, NOTE, PERSON, PAUSE, PLAY, BELL,  ACTIVITY, APPS, SYSTEM, DISABLED, SEARCH, CLOSE, REFRESH, BATTERY, CHEVRON,
+    enum Mark { CAMERA, PHONE, CLOCK, PLUS, CALENDAR, NOTE, PERSON, PAUSE, PLAY, BELL,  ACTIVITY, APPS, SYSTEM, DISABLED, SEARCH, CLOSE, REFRESH, BATTERY, CHEVRON,
         BACK, PRESET, SELECT, CHECK, SQUARE, MORE, LINK, STOP, SLIDERS, RESTORE, TRASH, OPEN, PALETTE, SETTINGS, INFO, MOON, COPY, TROPHY, DISCORD, STAR, SAVED, EDIT, LIST, CARDS, TEAM, SHARE, CLOUD, GITHUB, TWITCH, VIDEO }
 
     private final Mark mark;
@@ -48,6 +48,9 @@ final class Glyph extends Drawable {
             case PHONE:
                 Path ph = new Path(); ph.moveTo(3,4);ph.quadTo(3,3,4,3);ph.lineTo(8,3);ph.lineTo(10,8);ph.lineTo(7.5f,10.5f);ph.quadTo(9,14,13.5f,16.5f);ph.lineTo(16,14);ph.lineTo(21,16);ph.lineTo(21,20);ph.quadTo(21,21,20,21);ph.cubicTo(11,21,3,13,3,4);ph.close();canvas.drawPath(ph,paint); break;
             case CLOCK: canvas.drawCircle(12,12,9,paint);line(canvas,12,6.5f,12,12,16,14);break;
+            case CAMERA:
+                line(canvas,2,8,2,7,7,7,9,4,15,4,17,7,22,7,22,20,2,20,2,8);
+                canvas.drawCircle(12,13,3.6f,paint);break;
             case PLUS:line(canvas,5,12,19,12);line(canvas,12,5,12,19);break;
             case CALENDAR:box(canvas,3,5,21,21,3);line(canvas,7,3,7,7);line(canvas,17,3,17,7);line(canvas,3,10,21,10);line(canvas,8,15,10,17,15,13);break;
             case NOTE:box(canvas,4,3,20,21,3);line(canvas,8,8,16,8);line(canvas,8,12,16,12);line(canvas,8,16,13,16);break;

@@ -1,17 +1,19 @@
 package com.wrakeeb.tftrack;
 
 import java.util.*;
-import java.util.regex.*;
 import org.json.*;
 
 /** Stable profile IDs and per-field revisions keep unrelated offline edits independent. */
 final class Roster {
     static final String[] GROUPS={"Gameplay","Behavior","VC callouts","Main build","Flex build","Experience","Rank"};
     static final String[][] PRESETS={
-        {"Exceptional","Strong","Consistent","Improving","Inconsistent","Needs practice","New to ranked"},
-        {"Friendly","Calm","Team-oriented","Positive","Energetic","Quiet","Impatient","Complains often","Overconfident","Toxic"},
-        {"Clear","Timely","Useful pings","Occasional","Unclear","No mic","Silent"},{"Light","Medium","Heavy"},{"Light","Medium","Heavy"},
-        {"Beginner","Intermediate","Experienced","Veteran"},{"Bronze","Silver","Gold","Platinum","Diamond","Ruby"}
+        {"Great","Good","Mid","Bad"},
+        {"Friendly","Calm","Quiet","Toxic"},
+        {"Clear","Occasional","Unclear","Silent"},
+        {"Light","Medium","Heavy"},
+        {"Light","Medium","Heavy"},
+        {"Beginner","Intermediate","Experienced","Veteran"},
+        {"Bronze","Silver","Gold","Platinum","Diamond","Ruby"}
     };
     static final String[] FIELDS={"tag","display","user","discord","notes","games","points","favorite","gameplay","behavior","voice","main","secondary","experience","rank"};
     static String key(int group){return FIELDS[8+group];}
@@ -128,10 +130,6 @@ final class Roster {
         Roster r=new Roster();JSONArray a=j.getJSONArray("players");
         for(int i=0;i<a.length();i++){Player p=Player.parse(a.getJSONObject(i));if(r.all.put(p.id,p)!=null)throw new JSONException("Duplicate profile");}
         return r;
-    }
-    static String discordId(String s){
-        Matcher m=Pattern.compile("^(?:https?://(?:www\\.)?discord(?:app)?\\.com/users/|<@!?)?([0-9]{15,21})(?:>|/?(?:\\?.*)?)?$",Pattern.CASE_INSENSITIVE).matcher(s.trim());
-        return m.matches()?m.group(1):"";
     }
     static Roster paste(String s){
         Roster r=new Roster();Player p=null;

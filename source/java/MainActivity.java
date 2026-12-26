@@ -32,8 +32,8 @@ public final class MainActivity extends Activity {
     FrameLayout stage;
     int lastPage=-1;
     boolean previousBar;
-    final int[] typeIds={R.font.geist,R.font.inter,R.font.cal_sans,R.font.manrope,R.font.outfit,R.font.spacegrotesk};
-    final String[] typeNames={"Geist","Inter","Cal Sans","Manrope","Outfit","Space Grotesk"};
+    final int[] typeIds={R.font.geist,R.font.inter,R.font.cal_sans,R.font.manrope,R.font.outfit,R.font.spacegrotesk,R.font.saira};
+    final String[] typeNames={"Geist","Inter","Cal Sans","Manrope","Outfit","Space Grotesk","Saira"};
     final android.util.LruCache<String,Bitmap> photos=new android.util.LruCache<>(30);
     final Board board=new Board(this);
     final Hub hub=new Hub(this);
@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
     boolean boardFromMore;
     boolean editingRank;
     String rankOrigin="";
-    static final String VERSION="1.7.0";
+    static final String VERSION="1.8.0";
     final Handler main=new Handler(Looper.getMainLooper());
     final Runnable auto=()->sync(false);
     final LinkedHashMap<String,EditText> inputs=new LinkedHashMap<>();
@@ -53,7 +53,6 @@ public final class MainActivity extends Activity {
         prefs=getSharedPreferences("track",MODE_PRIVATE);
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0,this::back);
-        arena=getResources().getFont(R.font.arena);
         try{data=Roster.decode(prefs.getString("db",new Roster().encode()));}
         catch(Exception e){message("Cannot read storage. Local records preserved.");finish();return;}
         room=prefs.getString("room","");mode=prefs.getInt("view",0);sort=prefs.getInt("sort",0);
@@ -264,7 +263,9 @@ public final class MainActivity extends Activity {
     void render(boolean retain){
         hub.directory.dispose();hub.web.dispose();
         hub.explorer.generation++;keyboardOff();int y=retain&&scroller!=null?scroller.getScrollY():0;
-        inputs.clear();theme=prefs.getInt("font",0);
+        inputs.clear();theme=prefs.getInt("font",6);
+        if(theme<0||theme>=typeIds.length)theme=6;
+        arena=getResources().getFont(theme==6?R.font.saira_headline:R.font.arena);
         family=getResources().getFont(typeIds[theme]);
         int lightMode=prefs.getInt("mode",2);dark=lightMode==2||lightMode==0&&(getResources().getConfiguration().uiMode&48)==32;
         c=new Palette.Colors(dark,prefs.getInt("hue",0));
@@ -333,16 +334,17 @@ public final class MainActivity extends Activity {
         pose.rightMargin=d(profile?-14:-26);pose.topMargin=d(2);frame.addView(runner,pose);
         View fade=new View(this);fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xffa90c28,0xbfc40d29,0x00ba1025,0x00000000}));
         frame.addView(fade,new FrameLayout.LayoutParams(W,W));
-        LinearLayout label=box(false);label.setGravity(Gravity.CENTER_VERTICAL);label.setPadding(d(16),d(6),d(4),d(6));
-        TextView eyebrow=text(kicker,11,800,0xffffe0e6);eyebrow.setLetterSpacing(.16f);label.addView(eyebrow);
-        TextView head=title(heading,profile?32:42,Color.WHITE);single(head);head.setHorizontallyScrolling(false);head.setAutoSizeTextTypeUniformWithConfiguration(16,profile?32:42,1,2);
-        label.addView(head,lp(W,d(profile?44:51)));space(label,3);
-        TextView sub=text(subtitle,13,600,Color.WHITE);single(sub);label.addView(sub);
+        LinearLayout label=box(false);label.setGravity(Gravity.CENTER_VERTICAL);label.setPadding(d(16),d(profile?9:11),d(4),d(profile?9:11));
+        TextView eyebrow=text(kicker,11,800,0xffffe0e6);eyebrow.setLetterSpacing(.16f);eyebrow.setIncludeFontPadding(false);single(eyebrow);label.addView(eyebrow);
+        TextView head=title(heading,profile?32:42,Color.WHITE);single(head);head.setHorizontallyScrolling(false);head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setIncludeFontPadding(false);head.setAutoSizeTextTypeUniformWithConfiguration(14,profile?32:42,1,2);
+        label.addView(head,new LinearLayout.LayoutParams(W,0,1));
+        TextView sub=text(subtitle,13,600,Color.WHITE);sub.setIncludeFontPadding(false);single(sub);label.addView(sub);
         frame.addView(label,new FrameLayout.LayoutParams(d(199),W));return frame;
     }
     void home(){
         int fav=0;for(Player p:data.active())if(p.favorite())fav++;
-        body.addView(banner(tab==0?"Roster":"History",data.active().size()+(data.active().size()==1?" player   /   ":" players   /   ")+fav+" starred",false),lp(W,d(91)));
+        body.addView(banner(tab==0?"Roster":"History",data.active().size()+(data.active().size()==1?" player   /   ":" players   /   ")+fav+" starred",false),lp(W,d(113)));
         space(body,13);
         LinearLayout search=box(true);search.setBackground(shape(c.surface,12,c.border));gap(search,12);search.addView(icon(SEARCH,c.muted,21));
         EditText e=input("Search players and tags",query,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,90);
@@ -553,7 +555,8 @@ public final class MainActivity extends Activity {
         choices.addAll(savedOptions("labels."+k));
         for(Player p:data.active())if(!p.get(k).isEmpty())choices.addAll(Arrays.asList(p.get(k).split(SEP)));
         choices.removeAll(savedOptions("hidden."+k));choices.addAll(values(k));
-        Flow flow=new Flow();l.addView(flow);
+        Flow flow=new Flow(),customFlow=new Flow();
+        if(!base.isEmpty())l.addView(flow);
         for(String label:choices){
             if(label.isEmpty())continue;
             TextView t=chip(label,values(k).contains(label),()->{});
@@ -573,11 +576,15 @@ public final class MainActivity extends Activity {
                 sheet.setOnDismissListener(ignore->{if(!isDestroyed()&&page==1&&(sheet==null||!sheet.isShowing()))render(true);});
                 return true;
             });
-            flow.addView(t);
+            (base.contains(label)?flow:customFlow).addView(t);
         }
-        if(choices.size()>base.size())description(l,"Hold a custom tag to remove it.");
+        if(customFlow.getChildCount()>0){
+            if(!extra){space(l,12);rule(l);space(l,12);}
+            l.addView(text("Your tags",14,650,c.signal));space(l,8);l.addView(customFlow);
+            description(l,"Hold a custom tag to remove it.");
+        }
         space(l,14);LinearLayout row=box(true);
-        EditText custom=input("New option","",InputType.TYPE_CLASS_TEXT,70);custom.setBackground(shape(c.raised,11,0));row.addView(custom,weight());gap(row,8);
+        EditText custom=input("New custom tag","",InputType.TYPE_CLASS_TEXT,70);custom.setBackground(shape(c.raised,11,0));row.addView(custom,weight());gap(row,8);
         Runnable add=()->{
             String v=value(custom);if(v.isEmpty())return;
             List<String> tags=values(k);if(!tags.contains(v))tags.add(v);draft.put(k,String.join(SEP,tags));
@@ -643,10 +650,9 @@ public final class MainActivity extends Activity {
         TextView pic=text(face(draft)==null?"Add photo":"Change photo",14,630,c.signal);pad(pic,5,12);touch(pic,0,8,0,this::choosePhoto);identity.addView(pic);
         if(face(draft)!=null){gap(identity,7);identity.addView(avatar(draft,34),lp(d(34),d(34)));}
         info.addView(identity);space(info,6);
-        field(info,"user","Discord username",100);field(info,"display","Display name",100);
-        LinearLayout discord=box(true);info.addView(discord);
-        LinearLayout col=box(false);discord.addView(col,weight());field(col,"discord","Profile link or user ID",190);
-        gap(discord,6);TextView find=text("Fetch",14,700,c.signal);pad(find,8,14);touch(find,0,10,0,this::fetch);discord.addView(find);
+        field(info,"display","Discord name",100);
+        field(info,"user","Discord username",100);
+        info.addView(button("Scan Discord",CAMERA,false,this::scanDiscord));
         space(body,12);LinearLayout review=card(body);
         for(int i=0;i<3;i++){if(i!=0)rule(review);pickRow(review,key(i));}
         space(body,12);LinearLayout build=card(body);
@@ -672,34 +678,18 @@ public final class MainActivity extends Activity {
         LinearLayout l=panel("Profile photo");row(l,PERSON,"Choose photo",null,OPEN,browse);
         row(l,TRASH,"Remove photo",null,null,()->{draft.put("photo","");close();render(true);});show();
     }
-    void fetch(){
-        capture();String raw=draft.get("discord");String id=discordId(raw);
-        if(id.isEmpty()){
-            String user=(raw.isEmpty()?draft.get("user"):raw).replaceFirst("^@","");
-            if(user.matches("[a-zA-Z0-9_.]{2,32}")){
-                inputs.get("user").setText(user);inputs.get("discord").setText("");
-                for(Player p:data.active())if(!draft.id.equals(p.id)&&user.equalsIgnoreCase(p.get("user"))&&(!p.get("display").isEmpty()||face(p)!=null)){
-                    capture();draft.put("display",p.get("display"));draft.put("photo",p.get("photo"));
-                    draft.put("discord",p.get("discord"));render(true);message("Matched a saved Discord profile");return;
-                }
-            }
-            message("No saved match. Online lookup needs a Discord link or user ID.");return;
-        }
-        Player target=draft;
-        confirm("Look up Discord?","Lanyard checks the numeric ID for participating users. The photo comes from Discord.","Fetch",()->{
-            message("Looking up profile…");
-            new Thread(()->{
-                try{
-                    JSONObject u=Cloud.request("https://api.lanyard.rest/v1/users/"+id,null).getJSONObject("data").getJSONObject("discord_user");
-                    if(!u.getString("id").equals(id))throw new IOException();
-                    String name=u.getString("username"),display=u.isNull("global_name")?name:u.getString("global_name");
-                    String photo=Media.avatar(id,u.optString("avatar",""));
-                    main.post(()->{if(page==1&&target==draft&&!isDestroyed()&&discordId(value(inputs.get("discord"))).equals(id)){
-                        inputs.get("user").setText(name);inputs.get("display").setText(display);capture();if(!photo.isEmpty()){draft.put("photo",photo);render(true);}message(photo.isEmpty()?"Discord names added":"Discord profile added");
-                    }});
-                }catch(Exception e){main.post(()->message("Profile unavailable. Enter the names manually."));}
-            }).start();
-        });
+    void scanDiscord(){
+        capture();
+        LinearLayout options=panel("Scan Discord");
+        description(options,"Frame the name and username together. You can check both lines before applying them.");
+        row(options,CAMERA,"Take a photo",null,CHEVRON,()->startScan(true));
+        row(options,CARDS,"Choose a screenshot",null,CHEVRON,()->startScan(false));
+        show();
+    }
+    void startScan(boolean camera){
+        close();
+        try{startActivityForResult(new Intent(this,ScanActivity.class).putExtra("camera",camera),18);}
+        catch(Exception e){message("Scanner unavailable on this device");}
     }
     void commit(){
         capture();if(!Explorer.exact(draft.tag())){inputs.get("tag").setError("Use Name#0000 including all four digits");scroller.smoothScrollTo(0,0);return;}
@@ -800,12 +790,9 @@ public final class MainActivity extends Activity {
         String build=String.join(" / ",p.tags(3));
         body.addView(banner(p.tag(),build.isEmpty()?"THE FINALS   /   TF TRACK":build,true),lp(W,d(105)));
         body.addView(profileName(p,true));body.addView(summary(p));traits(body,p);
-        String id=discordId(p.get("discord"));
-        if(!id.isEmpty()||!p.get("user").isEmpty()){
+        if(!p.get("user").isEmpty()){
             space(body,10);LinearLayout l=card(body);
-            row(l,DISCORD,id.isEmpty()?"Copy Discord username":"Open Discord profile",null,id.isEmpty()?COPY:OPEN,()->{
-                if(id.isEmpty())copy(p.get("user"));else open("https://discord.com/users/"+id);
-            });
+            row(l,DISCORD,"Copy Discord username",null,COPY,()->copy(p.get("user")));
         }
         if(!Explorer.exact(p.tag()))row(card(body),EDIT,"Complete Embark ID","Add the missing four-digit code",CHEVRON,()->edit(p));
         if(!p.get("notes").isEmpty())block("Notes").addView(text(p.get("notes"),15,460,c.ink));
@@ -907,9 +894,9 @@ public final class MainActivity extends Activity {
             }
         }
         heading("Typeface");
-        for(int row=0;row<3;row++){
+        for(int row=0;row*2<typeIds.length;row++){
             LinearLayout line=box(true);body.addView(line);space(body,8);
-            for(int col=0;col<2;col++){
+            for(int col=0;col<2&&row*2+col<typeIds.length;col++){
                 int k=row*2+col;boolean selected=k==theme;LinearLayout option=box(true);pad(option,11,14);
                 TextView name=text(typeNames[k],15,600,c.ink);name.setTypeface(weighted(getResources().getFont(typeIds[k]),600));option.addView(name,weight());
                 if(selected)option.addView(icon(CHECK,c.signal,18));
@@ -930,7 +917,13 @@ public final class MainActivity extends Activity {
         row(l,LINK,"THE FINALS Wiki","League emblems",OPEN,()->open("https://www.thefinals.wiki/wiki/Ranked_Leagues"));
         row(l,NOTE,"Font licenses","Display and interface typefaces",CHEVRON,()->{
             LinearLayout panel=panel("Font licenses");
-            for(String name:new String[]{"BarlowCondensed","Geist","Inter","CalSans","manrope","outfit","spacegrotesk"})try{description(panel,Cloud.read(getAssets().open(name+"-OFL.txt"),20000));}catch(Exception ignored){}show();
+            for(String name:new String[]{"BarlowCondensed","Geist","Inter","CalSans","manrope","outfit","spacegrotesk","Saira"})try{description(panel,Cloud.read(getAssets().open(name+"-OFL.txt"),20000));}catch(Exception ignored){}show();
+        });
+        row(l,NOTE,"Scanner license","Tesseract OCR and English model",CHEVRON,()->{
+            LinearLayout credits=panel("Tesseract OCR");
+            for(String file:new String[]{"NOTICE.txt","OCR-LICENSE.txt"})
+                try{description(credits,Cloud.read(getAssets().open("scan/"+file),30000));}catch(Exception ignored){}
+            show();
         });
         description(body,"Independent fan project. Not affiliated with Embark Studios, Discord or GitHub.");
     }
@@ -938,12 +931,13 @@ public final class MainActivity extends Activity {
         body.addView(banner("Field guide","TF TRACK   /   Basics",false),lp(W,d(112)));
         for(String[] item:new String[][]{
             {"Add a player","Enter the full Name#0000 ID, then tap any number of tags. Tap again to remove one. Type your own label and tap +."},
+            {"Scan Discord","Take a photo or choose a screenshot. Drag around the display name and username, tap Read text and check both lines. Recognition runs on your device. Only the names you apply go into the draft."},
             {"Bring over notes","Paste blocks that start with Embark ID. Use one labeled field per line. Existing IDs are skipped."},
             {"Find teammates","Search names, usernames and notes. Tap the sliders for tags and sorting. The star narrows the list to favorites."},
             {"Custom fields","Open a rating to select several tags. Hold a custom tag to remove it. Add a custom field for your own categories."},
             {"More","Find players and clubs, compare results or save favorites. Set your public Embark ID under My profile. It does not verify account ownership."},
             {"Teams","Save your profile first. The creator leads the lineup. Use team settings to edit it, create a private invitation, replace a code or pause new joins. Members can change their team ID or leave. Refresh to see changes."},
-            {"Card studio","Enter a full ID and choose a season and mode. Published results fill the card. You can change the artwork, contestant and signature, hide fields, then save or share a PNG. Only Ranked shows a league."},
+            {"Card studio","Choose Ranked or Sponsor to create a custom card. For published results, switch to Leaderboard and enter your full Embark ID. Change the artwork, contestant and signature, choose what to show and save or share a PNG. Only Ranked shows a league."},
             {"Shared roster","Use the same private room code on each device. Sync merges the local roster, including notes and session history. Choose how often to check for changes in Settings. Latest edit to a field wins. Disconnect keeps a local copy."}
         }){LinearLayout l=block(item[0]);description(l,item[1]);}
     }
@@ -1014,7 +1008,19 @@ public final class MainActivity extends Activity {
         try{startActivityForResult(i,write?10:11);}catch(Exception e){message("No file picker available");}
     }
     @Override protected void onActivityResult(int req,int result,Intent intent){
-        super.onActivityResult(req,result,intent);if(result!=RESULT_OK||intent==null||intent.getData()==null)return;
+        super.onActivityResult(req,result,intent);
+        if(result!=RESULT_OK||intent==null)return;
+        if(req==18){
+            if(page==1&&draft!=null){
+                for(String k:new String[]{"display","user"}){
+                    String name=intent.getStringExtra(k);
+                    if(name!=null&&!name.isEmpty()&&inputs.get(k)!=null)inputs.get(k).setText(name);
+                }
+                capture();message("Discord names applied to draft");
+            }
+            return;
+        }
+        if(intent.getData()==null)return;
         Uri file=intent.getData();if(!"content".equals(file.getScheme()))return;
         if(req==17){hub.studio.saveTo(file);return;}
         if(req==12&&page==1&&draft!=null){

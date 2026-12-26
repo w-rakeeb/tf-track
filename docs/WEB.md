@@ -21,7 +21,9 @@ The browser stores roster data and credentials in local site storage. The roster
 
 ## Track games
 
-Use **Add player** or **+** and enter Name#0000. Choose multiple tags per group, add your own options or create a custom field. Deselect an option to remove it from a player. Empty custom fields disappear on save. Photo uploads are resized before saving. Use the Discord lookup with a previously saved username or a numeric ID for a participating Lanyard profile.
+Use **Add player** or **+** and enter Name#0000. Choose multiple presets or add your own options under **Your tags**. Existing custom labels stay on saved players. Deselect an option to remove it from a player. Empty custom fields disappear on save.
+
+For Discord, enter the display name and then the username. **Scan Discord** lets you capture a camera photo, choose an image or paste a screenshot. The browser downloads the scanner when you first read text. All image processing runs locally. Frame the two lines and choose **Read text**. Check both fields before **Use names**, especially punctuation and digits. You can swap the lines or type corrections. The English model may miss decorative characters, non-Latin text or icons. Save the player to keep your edits. Use **Photo** separately for an avatar.
 
 Games entered in the editor are the games played before logging sessions. Use **History** to record the mode, date, game count and note. The roster totals both. A private player card uses your notes and manual ratings. Check its visibility settings before sending. Review a filtered list before copying it.
 
@@ -31,14 +33,18 @@ Save your full ID in **My profile**. It identifies you in a lineup but does not 
 
 Your browser holds its own membership or leader credential. Site data deletion can permanently lose that access. Shared lineups use the same team service as Android. A roster code does not copy your local teams, access keys, profile, favorites, themes or drafts.
 
-## Make a public card
+## Make a card
 
-From a result choose the card icon, or enter a full ID in Card Studio. Published fields come from the selected board. A league emblem appears for Ranked where available. Select artwork, accent, visible fields, contestant and signature. Save a 1080 × 660 PNG or share it. If device sharing is unavailable the browser tries image copy or download.
+**Custom** works with any full Embark ID. Choose Ranked for league and rank score, or Sponsor for sponsor name and fans. Add placement and club if you want them shown. Enter digits without commas. Leave optional fields blank to hide them. Manual entries stay in this browser and the image carries a **Custom** label.
 
-**Copy link** opens a fresh lookup for the public ID, board and display options. The result can change. The link omits your personal text, contestant and roster notes. Hidden public fields are display choices and can be shown again. Save the image for a fixed snapshot.
+For published results, choose the card icon on a result or switch to **Leaderboard** in Card Studio. Public details are read-only. League emblems appear for Ranked. If the board has no result, use **Make a custom card**.
+
+Select artwork, accent, contestant and signature. Save a 1080 × 660 PNG or share it. If device sharing is unavailable the browser tries image copy or download.
+
+On leaderboard cards, **Copy link** opens a fresh lookup for the public ID, board and display options. The result can change. The link omits your personal text, contestant and roster notes. Hidden public fields are display choices and can be shown again. Save the image for a fixed snapshot.
 
 ## Privacy and hosting
 
 [Source](https://github.com/w-rakeeb/tf-track) · [Operations](DEVELOPMENT.md) · [Data and artwork credits](CREDITS.md)
 
-Public stats requests go to the leaderboard provider. Optional Discord lookups use Lanyard. Creator portraits load from Twitch and YouTube. The app does not install an analytics tracker. The private sync service and the public website share the Vercel project. No Vercel Blob storage is used. Hosting, GitHub and upstream service limits still apply.
+Public stats requests go to the leaderboard provider. Discord scan images stay on the device. Camera access ends on capture or when you close the scanner. Creator portraits load from Twitch and YouTube. The app does not install an analytics tracker. The private sync service and the public website share the Vercel project. No Vercel Blob storage is used. Hosting, GitHub and upstream service limits still apply.

@@ -20,7 +20,10 @@ function Invoke-Checked($program,[string[]]$arguments){
     if($LASTEXITCODE -ne 0){throw "$program exited with $LASTEXITCODE"}
 }
 Invoke-Checked "$tools\aapt2.exe" @('compile','--dir','source\res','-o',"$build\res.zip")
-Invoke-Checked "$tools\aapt2.exe" @('link','-I',$android,'--manifest','source\AndroidManifest.xml','-A','source\assets','--java',$gen.FullName,'-o',"$build\app.apk","$build\res.zip")
+# The OCR engine and crop UI are identical offline assets on Android and web.
+$bundle=New-Item -ItemType Directory "$build\assets"
+Copy-Item -Path 'source\assets\*' -Destination $bundle.FullName
+Invoke-Checked "$tools\aapt2.exe" @('link','-I',$android,'--manifest','source\AndroidManifest.xml','-A',$bundle.FullName,'--java',$gen.FullName,'-o',"$build\app.apk","$build\res.zip")
 $sources=@(Get-ChildItem source\java,$gen.FullName -Recurse -Filter '*.java' | Select-Object -ExpandProperty FullName)
 Invoke-Checked 'javac.exe' (@('--release','11','-encoding','UTF-8','-classpath',$android,'-d',$classes.FullName)+$sources)
 Invoke-Checked 'javac.exe' @('--release','11','-encoding','UTF-8','-classpath',"$classes;$android",'-d',$test.FullName,'source\test\RosterTest.java')
@@ -30,8 +33,16 @@ if((Get-FileHash $json).Hash -ne '3EA61B2A06E31EDF1C91134FE9106B0EBB16628BE169F3
 Invoke-Checked 'java.exe' @('-ea','-classpath',"$test;$classes;$json;$android",'com.wrakeeb.tftrack.RosterTest')
 $bytecode=@(Get-ChildItem $classes.FullName -Recurse -Filter '*.class' | Select-Object -ExpandProperty FullName)
 Invoke-Checked "$tools\d8.bat" (@('--min-api','26','--lib',$android,'--output',$build.FullName)+$bytecode)
+# aapt2 on Windows uses backslashes for nested assets. jar writes APK paths with forward slashes.
+Copy-Item -Recurse -LiteralPath 'service\public\scan' -Destination $bundle.FullName
 Push-Location $build.FullName
-try {Invoke-Checked 'jar.exe' @('uf','app.apk','classes.dex')} finally {Pop-Location}
+try {
+    Invoke-Checked 'jar.exe' @('uf','app.apk','classes.dex','assets/scan')
+    $entries = & jar.exe tf app.apk
+    foreach($file in Get-ChildItem 'assets/scan' -File){
+        if("assets/scan/$($file.Name)" -cnotin $entries){throw "Missing scanner file $($file.Name)"}
+    }
+} finally {Pop-Location}
 Invoke-Checked "$tools\zipalign.exe" @('-f','4',"$build\app.apk","$build\aligned.apk")
 $key="$work\install.p12"
 $pass="$work\signing.txt"

@@ -43,3 +43,13 @@ The website uses static HTML, CSS and classic scripts in **service/public**. Ser
 After the Android build has installed its pinned **work/json.jar**, set JAVA_HOME to JDK 21 and run **node tools/web-test.cjs** with Node 24 from the repo root. This offline check uses synthetic keys and snapshots in an ignored work directory. It compiles Android Cloud and Roster unchanged, checks two-way encrypted backup interoperability, simulates a concurrent update and tests deletion and restore. Run **go test ./...** in service for the sync function.
 
 The web catalog mirrors Stats, Roster and Community in the Android source. Keep the season lists, metric units, team slots, fields and presets aligned when changing those classes. Never put room codes or team keys into shareable card URLs.
+
+### Discord scanner
+
+Both clients share **service/public/scan**. The web editor loads the worker and OCR engine only after **Read text**. Android packages the same files into assets. The private scan activity allows only the bundled files and an in-memory image on its local origin. The OS camera receives a temporary URI grant for a single JPEG. Shared PNGs remain read-only. A user can always enter both names manually.
+
+Run **node tools/scanner-test.cjs** with Node 24 to verify the packaged WebAssembly engine, English model and name parsing offline. The screenshot fixture contains a fictional profile.
+
+Use a synthetic screenshot with two lines and test dark and light backgrounds. Check cropping, Swap lines, Use names, closing without changes, a failed scan and a second scan. Confirm no raw images or OCR candidates are sent to a network endpoint. Use HTTPS or localhost for the browser camera.
+
+For Card Studio, test a full ID outside leaderboard coverage. Switch between Ranked and Sponsor and verify that placement, score and sponsor or league stay scoped to the player, season and mode. Save an image from each mode. A custom image must show its source and never generate a public result link. Open a real published result to check the separate read-only path.

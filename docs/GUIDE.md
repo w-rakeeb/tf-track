@@ -10,7 +10,13 @@ Choose **Add custom field** for an extra category like Playstyle. Create its opt
 
 **Prior games** is the number already played before you started logging sessions. **Rank score** can be entered manually or copied from a leaderboard result. Selecting several ranks displays the first one on the card. No game sign-in is required.
 
-For Discord, type a username and choose **Fetch** to reuse a matching profile already saved on another player. For a new contact, enter the details manually or paste a Discord profile link or numeric ID. After confirmation, Fetch checks [Lanyard](https://github.com/Phineas/lanyard) and downloads an available avatar from Discord. A global username search is unavailable. Use **Add photo** to choose an image instead. The app saves a small square thumbnail with the player.
+For Discord, enter the display name first and the username second. **Scan Discord** accepts a camera photo or a screenshot from the system picker. Frame the two lines or drag a box around them, then tap **Read text**. Check the spelling, dots, digits and underscores. You can swap the lines, select another detected line or type a correction. **Use names** changes only the draft. Save the player when you are ready.
+
+Scanning uses the bundled English text model on the device. Stylized names, non-Latin text, emojis and glare may need manual entry. Use **Add photo** separately to save an avatar. Scans do not become player photos.
+
+In the tag picker, defaults appear first. **Your tags** includes custom options and older labels already saved with players. Hold a custom tag to remove the suggestion. Other players keep their saved values.
+
+[Player editor](editor.png) · [Scan review](scan.png) · [Tag picker](tags.png) · [Ranked card](studio.png) · [Sponsor card](sponsor.png)
 
 ## Ranks and More
 
@@ -31,7 +37,9 @@ The [Enhanced Leaderboard API](https://api.the-finals-leaderboard.com/) supplies
 - **Favorites** keeps public players and clubs separate from your private roster stars. Revisit a favorite in All Seasons to refresh its saved summary.
 - **Teams** saves up to five lineups per device. Set your profile first. Create a team, choose its mode and type part of a name to find roster matches. Your ID takes the leader slot. For older teams, edit and save your lineup to set your leader ID. Free a slot first if needed.
 - **Invitations** are optional. Open team settings to create, copy or share a code. The leader can replace a code or revoke it to pause new joins. Existing members keep access. Anyone with the code can join a free slot or claim an unclaimed listed ID. IDs are self-reported. Use **Refresh** for changes. Members can change their own team ID or leave. The leader edits the lineup, removes members or closes the team. Only the creator’s device holds the leader key. Keep its app data safe.
-- **Card studio** looks up your full ID on the selected season and board. A missing result can mean you are outside the published standings. Try one of the other boards offered. Tap refresh to check again. Placement, score, club and platforms come from the published result. League appears only for Ranked. Change the artwork, color, contestant or signature and choose which fields to show. **Save PNG** opens the Android file picker. **Share** sends the 1080 × 660 image to another app. Both require a matching result. A leaderboard match does not verify ownership.
+- **Card studio → Custom** works without a public result. Enter a full Embark ID and choose a season. Ranked offers placement, league and rank score. Sponsor offers placement, sponsor and fans. Club, contestant, signature, artwork and color are yours to edit. Tap a row to edit a value, clear it to remove it or uncheck it to hide it on the image. The exported card says **Custom**.
+- **Card studio → Leaderboard** uses the selected board’s published numbers. A missing result can mean you are outside its coverage. Switch to Custom or try a different board. A leaderboard result does not verify account ownership.
+- **Save PNG** opens the Android file picker. **Share** sends your 1080 × 660 preview to an app you choose. Check the preview before sharing.
 - **Player cards** have two layouts and two color treatments. Select which stats, contact and report fields to include. Notes are off by default. Inspect the preview before sharing.
 - **Creators** and **Official channels** link to creators and game accounts.
 
@@ -76,4 +84,4 @@ Update all linked devices to 1.1 or later before adding custom fields or photos.
 
 ## Personalize and update
 
-**Settings → Appearance** changes fonts, accent and display mode. **Check for updates** compares your installed version with the latest public GitHub release. If GitHub rate-limits a network, the app uses the version file deployed from this repository. Anyone can download the signed APK. Install over the existing version to preserve your data.
+**Settings → Appearance** changes fonts, accent and display mode. Select **Saira** for the leaderboard typeface. Existing font choices are preserved. **Check for updates** compares your installed version with the latest public GitHub release. If GitHub rate-limits a network, the app uses the version file deployed from this repository. Anyone can download the signed APK. Install over the existing version to preserve your data.

@@ -1,0 +1,158 @@
+@font-face {
+  font-family: scanSaira;
+  src: url(/scan/saira.ttf);
+  font-weight: 100 900;
+  font-display: swap;
+}
+.scanHost {
+  background: #17151a;
+  color: #fffafb;
+  margin: 0;
+  font-family: scanSaira, sans-serif;
+  --signal: #ff5873;
+}
+.scanHost main {
+  max-width: 590px;
+  margin: 0 auto;
+}
+.scanner,
+.scanner * {
+  box-sizing: border-box;
+}
+.scanner {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+  --line: var(--edge, #453f4c);
+  font-size: 15px;
+}
+.scanner h2,
+.scanner p {
+  margin: 0;
+}
+.scanner h2 {
+  font-size: 21px;
+}
+.scanner [hidden] {
+  display: none !important;
+}
+.scanner p,
+.scanner [role="status"] {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted, #c6bdcc);
+}
+.scanner [role="status"]:empty {
+  display: none;
+}
+.scanner .scanHeader,
+.scanner .scanActions,
+.scanner .scanReview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scanner button,
+.scanner .fileChoice,
+.scanner input,
+.scanner select {
+  border-radius: 10px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  padding: 9px 11px;
+  font: inherit;
+  color: inherit;
+  background: var(--raised, #2b2730);
+  font-size: 14px;
+}
+.scanner button,
+.scanner .fileChoice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scanner .scanActions > * {
+  flex: 1 1 auto;
+  min-width: max-content;
+  white-space: nowrap;
+}
+.scanner [data-s="exit"] {
+  font-size: 24px;
+  border: 0;
+  background: none;
+  width: 42px;
+  line-height: 1;
+}
+.scanner .use {
+  background: var(--accent, #ce1738);
+  color: var(--on, white);
+  border: none;
+}
+.scanner button:disabled {
+  opacity: 0.5;
+}
+.scanner [data-s="review"],
+.scanner label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.scanner label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.scanner input,
+.scanner select {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 400;
+  width: 100%;
+  background: var(--bg, #211f26);
+}
+.scanner canvas,
+.scanner video {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 48dvh;
+  touch-action: none;
+  cursor: crosshair;
+  outline: none;
+  border-radius: 4px;
+  margin: auto;
+}
+.scanner .scanImage {
+  background: #0b0a0e;
+  padding: 7px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.scanner canvas {
+  max-height: 48vh;
+  max-height: 48dvh;
+}
+.scanner [data-s="rotate"] {
+  flex: 0 0 auto;
+}
+dialog.scanWeb {
+  width: min(560px, 96vw);
+  max-height: 94dvh;
+}
+@media (max-width: 375px) {
+  .scanner {
+    padding: 12px;
+  }
+  .scanner .scanActions {
+    gap: 5px;
+  }
+  .scanner button {
+    font-size: 13px;
+    padding: 9px 7px;
+  }
+}

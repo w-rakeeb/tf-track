@@ -211,13 +211,14 @@ function poster(title, controls = "", small = false) {
 function page(title, content, controls = "") {
   main.innerHTML = poster(title, controls, true) + `<div class="wrap page">${content}</div>`;
 }
-const fontNames = ["geist", "cal_sans", "inter", "manrope", "outfit", "spacegrotesk"];
+const fontNames = ["geist", "cal_sans", "inter", "manrope", "outfit", "spacegrotesk", "saira"];
 const accents = ["Arena", "Cashout", "Glacier", "Orchid", "Graphite", "Mint"];
 function appearance() {
   const i = read("accent", 0),
     light = read("theme", "dark") === "light";
   let root = document.documentElement;
   root.classList.toggle("light", light);
+  root.classList.toggle("saira", +read("font", 6) === 6);
   const color = (
     light
       ? ["#cf1d3c", "#945000", "#005cbb", "#7537be", "#434950", "#00684e"]
@@ -226,5 +227,5 @@ function appearance() {
   root.style.setProperty("--signal", color);
   root.style.setProperty("--accent", i === 0 ? "#cf1939" : color);
   root.style.setProperty("--on", i === 0 || light ? "white" : "#141217");
-  root.style.setProperty("--font", fontNames[read("font", 0)]);
+  root.style.setProperty("--font", fontNames[read("font", 6)]);
 }

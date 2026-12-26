@@ -5,8 +5,9 @@ TF TRACK is an independent fan utility by [w-rakeeb](https://github.com/w-rakeeb
 - [Official THE FINALS site](https://www.reachthefinals.com/) supplied the Season 12 stage background and two contestant poses. Source files are listed below.
 - [Ranked Leagues on THE FINALS Wiki](https://www.thefinals.wiki/wiki/Ranked_Leagues) supplied the six league emblems. Divisions are illustrative.
 - The TF monogram is original. GitHub’s mark identifies GitHub links.
-- Barlow Condensed, Geist, Inter, Cal Sans, Manrope, Outfit and Space Grotesk use the SIL Open Font License. Individual notices ship in [source/assets](../source/assets).
-- [Lanyard](https://github.com/Phineas/lanyard) provides optional opt-in Discord lookup. No Discord access token is used.
+- [Saira](https://github.com/google/fonts/tree/main/ofl/saira), Barlow Condensed, Geist, Inter, Cal Sans, Manrope, Outfit and Space Grotesk use the SIL Open Font License. Individual notices ship in [source/assets](../source/assets).
+- The TFT racing monogram is original vector artwork for TF TRACK. The Saira heading uses weight 850. The Android fonts are derived from the variable font at normal width.
+- [Tesseract.js Core](https://github.com/naptha/tesseract.js-core) 6.1.2 and [English trained data](https://github.com/naptha/tessdata/tree/gh-pages/4.0.0_best_int) power local text recognition. See the bundled [Apache 2.0 license](../service/public/scan/OCR-LICENSE.txt) and [scanner notices](../service/public/scan/NOTICE.txt).
 
 - [Simple Icons](https://simpleicons.org/) supplied the Discord, YouTube, Twitch, X, Instagram and TikTok marks. Each belongs to its respective owner.
 - [THE FINALS API](https://github.com/leonlarsson/the-finals-api) powers the in-app crossplay leaderboard. The official standings are available through [Embark](https://id.embark.games/the-finals/leaderboards/s12).

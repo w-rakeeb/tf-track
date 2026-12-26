@@ -168,14 +168,15 @@ actions.pin = (id) => {
   roster();
 };
 function group(k, selected, canAdd = true) {
-  let choices = [
-    ...new Set([
-      ...(catalog.PRESETS[fields.indexOf(k)] || []),
-      ...players().flatMap((p) => values(p.fields[k])),
-      ...selected,
-    ]),
-  ];
-  return `<details class="group" data-k="${esc(k)}"><summary>${esc(fieldTitle(k))}<span>${esc(selected.join(" · ") || "Choose")}</span>${icon("chevron-down", 15)}</summary><div class="picks">${choices.map((v) => pick(v, selected.includes(v))).join("")}</div>${canAdd ? `<div class="row"><input placeholder="Custom option" maxlength="90" aria-label="Custom option">${ib("custom", "Add custom option", "plus")}</div>` : ""}</details>`;
+  const base = catalog.PRESETS[fields.indexOf(k)] || [];
+  const custom = [...new Set([...players().flatMap((p) => values(p.fields[k])), ...selected])].filter(
+    (s) => !base.includes(s),
+  );
+  const render = (arr) => arr.map((v) => pick(v, selected.includes(v))).join("");
+  return `<details class="group" data-k="${esc(k)}"><summary>${esc(fieldTitle(k))}<span>${esc(selected.join(" · ") || "Choose")}</span>${icon("chevron-down", 15)}</summary>
+ ${base.length ? '<div class="picks">' + render(base) + "</div>" : ""}
+ <div class="customTags" ${custom.length ? "" : "hidden"}><small>Your tags</small><div class="picks">${render(custom)}</div></div>
+ ${canAdd ? '<div class="row"><input placeholder="Add a custom tag" maxlength="70" aria-label="Custom option">' + ib("custom", "Add custom option", "plus") + "</div>" : ""}</details>`;
 }
 const pick = (v, checked) =>
   `<label><input type="checkbox" value="${esc(v)}" ${checked ? "checked" : ""}><span>${esc(v)}</span></label>`;
@@ -199,7 +200,10 @@ actions.custom = (_, b) => {
   if (!v) return;
   const opt = $$(".picks input", g).find((el) => el.value === v);
   if (opt) opt.checked = true;
-  else $(".picks", g).insertAdjacentHTML("beforeend", pick(v, true));
+  else {
+    $(".customTags", g).hidden = false;
+    $(".customTags .picks", g).insertAdjacentHTML("beforeend", pick(v, true));
+  }
   field.value = "";
   refreshGroup(g);
 };
@@ -256,7 +260,7 @@ function editPlayer(id = "", name = "", seed = {}) {
   let photo = old.photo || "";
   let f = modal(
     id ? "Edit player" : "Add player",
-    `<div class="row"><div id="preview">${avatar({ tag: tag || "?", photo })}</div><label class="button">${icon("camera")}Photo<input type="file" accept="image/*" id="photo" hidden></label>${ib("noPhoto", "Clear photo", "x")}</div>${input("Embark ID", "tag", tag, "Name#0000", 'required maxlength="90"')}<div class="two">${input("Discord name", "display", old.display)}${input("Discord username", "user", old.user)}</div><div class="row">${input("Discord ID or profile link", "discord", old.discord)}${btn("lanyard", "Look up", "discord")}</div><div id="groups">${[...fields, ...customKeys({ fields: old })].map((k) => group(k, values(old[k] || seed[k]))).join("")}</div><div class="row"><input name="extra" placeholder="New custom field" aria-label="New custom field" maxlength="42">${ib("addExtra", "Add field", "plus")}</div><div class="two">${input("Games before sessions", "games", old.games, "0", 'inputmode="numeric" pattern="[0-9]{0,7}"')}${input("Rank points", "points", old.points || seed.points, "0", 'inputmode="numeric" pattern="[0-9]{0,7}"')}</div><label>Notes<textarea name="notes" maxlength="5000">${esc(old.notes)}</textarea></label>`,
+    `<div class="row"><div id="preview">${avatar({ tag: tag || "?", photo })}</div><label class="button">${icon("camera")}Photo<input type="file" accept="image/*" id="photo" hidden></label>${ib("noPhoto", "Clear photo", "x")}</div>${input("Embark ID", "tag", tag, "Name#0000", 'required maxlength="90"')}<div class="between discordHead"><strong>${icon("discord")} Discord</strong>${btn("scan", "Scan Discord", "camera")}</div>${input("Discord name", "display", old.display, "Display name", 'maxlength="100"')}${input("Discord username", "user", old.user, "Username", 'maxlength="100" autocapitalize="none" spellcheck="false"')}<div id="groups">${[...fields, ...customKeys({ fields: old })].map((k) => group(k, values(old[k] || seed[k]))).join("")}</div><div class="row"><input name="extra" placeholder="New custom field" aria-label="New custom field" maxlength="42">${ib("addExtra", "Add field", "plus")}</div><div class="two">${input("Games before sessions", "games", old.games, "0", 'inputmode="numeric" pattern="[0-9]{0,7}"')}${input("Rank points", "points", old.points || seed.points, "0", 'inputmode="numeric" pattern="[0-9]{0,7}"')}</div><label>Notes<textarea name="notes" maxlength="5000">${esc(old.notes)}</textarea></label>`,
     "Save player",
     (v) => {
       v.tag = v.tag.trim();
@@ -312,37 +316,35 @@ function editPlayer(id = "", name = "", seed = {}) {
         notify("Cannot read this photo");
       }
   };
-  actions.lanyard = async () => {
-    const id = f.elements.discord.value.match(
-      /^(?:https?:\/\/(?:www\.)?discord(?:app)?\.com\/users\/)?(\d{15,21})\/?$/,
-    )?.[1];
-    if (!id) {
-      const local = players().find(
-        (p) => p.fields.user && eq(p.fields.user, f.elements.user.value.trim().replace(/^@/, "")),
-      );
-      if (!local)
-        return notify("Enter a Discord ID or profile link. Online lookup requires Lanyard enrollment.");
-      f.elements.display.value = local.fields.display || "";
-      f.elements.discord.value = local.fields.discord || "";
-      photo = local.fields.photo || photo;
-      show();
-      return;
-    }
-    if (
-      !window.confirm("Look up this Discord ID through Lanyard? Only participating profiles are available.")
-    )
-      return;
-    const r = await fetch("https://api.lanyard.rest/v1/users/" + id),
-      u = (await r.json()).data?.discord_user;
-    if (!u) return notify("This Discord profile is unavailable through Lanyard.");
-    f.elements.display.value = u.global_name || u.username;
-    f.elements.user.value = u.username;
-    if (u.avatar)
-      await resize(
-        await (
-          await fetch(`https://cdn.discordapp.com/avatars/${id}/${encodeURIComponent(u.avatar)}.png?size=128`)
-        ).blob(),
-      );
+  actions.scan = () => {
+    const d = document.createElement("dialog");
+    d.className = "scanWeb";
+    document.body.appendChild(d);
+    const release = discordScan(
+      d,
+      (display, user) => {
+        if (f.isConnected) {
+          if (display) f.elements.display.value = display;
+          if (user) f.elements.user.value = user;
+        }
+        d.close();
+      },
+      () => d.close(),
+    );
+    const dismiss = () => d.close();
+    dialog.addEventListener("close", dismiss, { once: true });
+    window.addEventListener("pagehide", dismiss, { once: true });
+    d.addEventListener(
+      "close",
+      () => {
+        release();
+        dialog.removeEventListener("close", dismiss);
+        window.removeEventListener("pagehide", dismiss);
+        d.remove();
+      },
+      { once: true },
+    );
+    d.showModal();
   };
 }
 actions.person = (id) => {
@@ -350,7 +352,7 @@ actions.person = (id) => {
     f = p.fields;
   modal(
     f.tag,
-    `<div class="row">${avatar(f)}<div>${esc(f.display)}<small>${esc(f.user ? "@" + f.user : f.discord)}</small></div></div><div class="row wraprow">${btn("edit", "Edit", "square-pen", id)}${btn("session", "Log session", "plus", id)}${btn("rosterShare", "Share card", "share-2", id)}${ib("delete", "Delete player", "trash-2", id)}</div><div class="between">${games(p)} games · ${num(f.points || 0)} RS ${badge(f.rank)}</div>${[
+    `<div class="row">${avatar(f)}<div>${esc(f.display)}<small>${esc(f.user ? "@" + f.user : "")}</small></div></div><div class="row wraprow">${btn("edit", "Edit", "square-pen", id)}${btn("session", "Log session", "plus", id)}${btn("rosterShare", "Share card", "share-2", id)}${ib("delete", "Delete player", "trash-2", id)}</div><div class="between">${games(p)} games · ${num(f.points || 0)} RS ${badge(f.rank)}</div>${[
       ...fields,
       ...customKeys(p),
     ]

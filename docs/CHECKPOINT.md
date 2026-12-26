@@ -1,12 +1,16 @@
 # TF TRACK • Next milestone
 
-## Android 1.7
+## Android and web 1.8
 
 The roster works offline. Public GitHub releases supply updates. The data vault remains separate and private. The Vercel project deploys the **service** directory from **main**. Its root serves [TF TRACK on the web](https://tf-track.vercel.app/).
 
+- The TFT monogram and Saira typeface are available on both platforms. Saved appearance preferences remain in place.
+- **Scan Discord** reads a camera image or screenshot locally. Review the display name and username before applying them. The old link lookup is retired.
+- Custom Ranked and Sponsor cards use self-entered stats. Leaderboard cards use published results. Website links are available only for published cards.
+
 ## Next Android review
 
-- Review Community and expanded profiles once reliable account data is available. Confirm the name before changing the launcher art.
+- Review Community and expanded profiles once reliable account data is available.
 - Evaluate verified team identity, leader recovery, service capacity and abuse controls before wider rollout. The current five-team cap is local. Team IDs are self-reported.
 - Check small phones, tablets and enlarged text on more physical devices.
 
@@ -19,7 +23,7 @@ The roster works offline. Public GitHub releases supply updates. The data vault 
 - Use the existing sync protocol in [Development](DEVELOPMENT.md). Validate encryption, merging, conflict handling and backup interoperability with test data before connecting a real roster.
 - Keep keys and codes out of URLs, analytics, public source, deploy previews and server logs. Keep private storage separate from public application releases.
 - Retain the zero Vercel Blob design. Monitor GitHub storage and function costs before expanding access.
-- Explore an optional Discord bot for lookup inside authorized servers. Discord has no supported global username directory for this use.
+- Evaluate additional OCR languages and test camera accuracy with glare, stylized names and lower-resolution displays.
 
 ## Profile and community checkpoints
 

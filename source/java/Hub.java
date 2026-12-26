@@ -96,7 +96,7 @@ final class Hub {
     void menu(){
         String name=me();
         FrameLayout hero=a.banner(name.isEmpty()?"My profile":name,name.isEmpty()?"Add your Embark ID  →":"View season stats  →",true);
-        hero.setClickable(true);hero.setOnClickListener(v->visit(PROFILE));a.body.addView(hero,a.lp(W,a.d(82)));
+        hero.setClickable(true);hero.setOnClickListener(v->visit(PROFILE));a.body.addView(hero,a.lp(W,a.d(99)));
         a.heading("Locker room");
         pair(TEAM,"Teams","Create or join",()->visit(TEAMS),CARDS,"Card studio","Create & share",()->visit(CARD));
         a.heading("Leaderboard");
@@ -111,15 +111,26 @@ final class Hub {
         a.row(l,LINK,"Official channels","THE FINALS",CHEVRON,()->visit(SOCIAL));
     }
     void pair(Glyph.Mark i,String t,String s,Runnable act,Glyph.Mark j,String t2,String s2,Runnable next){
-        LinearLayout r=a.box(true);a.body.addView(r);r.setBaselineAligned(false);
-        tile(r,i,t,s,act);a.gap(r,10);tile(r,j,t2,s2,next);
+        boolean stacked=a.getResources().getConfiguration().fontScale>1.18f;
+        LinearLayout r=a.box(!stacked);a.body.addView(r);r.setBaselineAligned(false);
+        tile(r,i,t,s,act);
+        if(stacked)a.space(r,9);else a.gap(r,10);
+        tile(r,j,t2,s2,next);
     }
     void tile(LinearLayout r,Glyph.Mark i,String t,String s,Runnable act){
         LinearLayout tile=a.box(true);a.touch(tile,a.c.surface,12,a.c.border,act);a.pad(tile,11,9);
         tile.addView(a.icon(i,a.c.signal,21));a.gap(tile,9);
         LinearLayout labels=a.box(false);tile.addView(labels,a.weight());
-        labels.addView(a.title(t,18,a.c.ink));a.space(labels,2);labels.addView(a.text(s,11,480,a.c.muted));
-        tile.setMinimumHeight(a.d(59));r.addView(tile,a.weight());
+        boolean stacked=r.getOrientation()==LinearLayout.VERTICAL;
+        TextView heading=a.title(t,17,a.c.ink);
+        if(!stacked){
+            heading.setMaxLines(1);
+            heading.setAutoSizeTextTypeUniformWithConfiguration(11,17,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        }
+        labels.addView(heading,a.lp(W,stacked?H:a.d(25)));
+        a.space(labels,2);labels.addView(a.text(s,11,480,a.c.muted));
+        tile.setMinimumHeight(a.d(59));tile.setGravity(Gravity.CENTER_VERTICAL);
+        r.addView(tile,stacked?a.lp(W,H):a.weight());
     }
     EditText entry(LinearLayout l,String hint,String seed,int max){
         EditText e=a.input(hint,seed,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,max);

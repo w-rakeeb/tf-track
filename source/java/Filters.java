@@ -91,14 +91,24 @@ final class Filters {
             LinearLayout r=a.box(true);a.pad(r,3,9);r.setMinimumHeight(a.d(46));l.addView(r);
             r.addView(a.text(k.equals(MODE)?"Game mode":a.category(k),15,610,a.c.ink),a.weight());
             TextView badge=a.text("",13,620,a.c.signal);r.addView(badge);a.gap(r,6);ImageView arrow=a.icon(CHEVRON,a.c.muted,17);r.addView(arrow);
-            MainActivity.Flow flow=a.new Flow();l.addView(flow);flow.setVisibility(View.GONE);
+            LinearLayout flow=a.box(false);l.addView(flow);flow.setVisibility(View.GONE);
+            int group=Arrays.asList(FIELDS).indexOf(k)-8;
+            List<String> defaults=group>=0&&group<PRESETS.length?Arrays.asList(PRESETS[group]):new ArrayList<>(values);
+            Set<String> ordered=new LinkedHashSet<>(defaults);ordered.retainAll(values);ordered.addAll(values);
+            MainActivity.Flow standard=a.new Flow(),custom=a.new Flow();
             Runnable label=()->badge.setText(selected.isEmpty()?"Any":selected.size()+" selected");label.run();
             a.touch(r,0,9,0,()->{boolean on=flow.getVisibility()==View.GONE;flow.setVisibility(on?View.VISIBLE:View.GONE);arrow.animate().rotation(on?90:0).setDuration(240).start();if(on)Motion.enter(flow,a.d(8));});
-            for(String s:values){
+            for(String s:ordered){
                 TextView t=a.chip(s,selected.contains(s),()->{});
                 t.setOnClickListener(v->{boolean on=!selected.remove(s);if(on)selected.add(s);t.setSelected(on);
                     t.setTextColor(on?a.c.onAccent:a.c.ink);t.setBackground(a.shape(on?a.c.accent:a.c.raised,10,0));Motion.pulse(t);label.run();update.run();});
-                flow.addView(t);
+                (defaults.contains(s)?standard:custom).addView(t);
+            }
+            if(standard.getChildCount()>0)flow.addView(standard);
+            if(custom.getChildCount()>0){
+                if(standard.getChildCount()>0)a.space(flow,8);
+                flow.addView(a.text("Your tags",13,620,a.c.signal));
+                a.space(flow,6);flow.addView(custom);
             }
             a.rule(l);
         }

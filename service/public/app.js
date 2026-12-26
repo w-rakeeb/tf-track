@@ -74,8 +74,8 @@ function settings() {
         select(
           "Typeface",
           "font",
-          ["Geist", "Cal Sans", "Inter", "Manrope", "Outfit", "Space Grotesk"].map((x, i) => [i, x]),
-          read("font", 0),
+          ["Geist", "Cal Sans", "Inter", "Manrope", "Outfit", "Space Grotesk", "Saira"].map((x, i) => [i, x]),
+          read("font", 6),
         ),
       ],
       [

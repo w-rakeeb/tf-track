@@ -480,6 +480,7 @@ h1 {
   background: white;
 }
 .place b {
+  white-space: nowrap;
   font: 27px arena;
   text-transform: uppercase;
 }
@@ -1181,7 +1182,7 @@ footer a:hover {
     width: 38%;
   }
   .place {
-    grid-template-columns: 28px 1fr auto;
+    grid-template-columns: 36px 1fr auto;
     min-height: 40px;
   }
   .place .badge {
@@ -1661,24 +1662,6 @@ footer a:hover {
     padding: 0 5px;
     font-size: 12px;
   }
-  .studio .select {
-    flex: 1;
-  }
-  .studio .select select {
-    padding-left: 9px;
-    padding-right: 24px;
-    font-size: 13px;
-  }
-  .studio .panel > .row {
-    gap: 5px;
-  }
-  .studio .panel .swatch {
-    width: 26px;
-    height: 26px;
-  }
-  .studio .select:has([name="pose"]) {
-    min-width: 110px;
-  }
   .tile {
     padding: 11px 14px;
   }
@@ -1719,9 +1702,8 @@ footer a:hover {
     font-size: 12px;
     padding: 0 8px;
   }
-  .studio .panel .swatch {
-    width: 22px;
-    height: 22px;
+  .studio .cardTools {
+    padding: 12px;
   }
   #exports .ico {
     display: none;
@@ -1807,5 +1789,328 @@ footer a:hover {
   }
   .quickActions button:not(.ib) .ico {
     width: 15px;
+  }
+}
+@font-face {
+  font-family: saira;
+  src: url(/assets/saira.ttf);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Saira Headline";
+  src: url(/assets/saira.ttf);
+  font-weight: 100 900;
+  ascent-override: 80%;
+  descent-override: 6%;
+  line-gap-override: 0%;
+  font-display: swap;
+}
+.saira h1 {
+  font:
+    850 clamp(36px, 4.2vw, 62px)/1.13 "Saira Headline",
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.saira .small h1 {
+  font-size: clamp(34px, 4.1vw, 55px);
+}
+.saira .player,
+.saira nav a {
+  font-weight: 700;
+}
+.saira .rank,
+.saira .place b {
+  font:
+    italic 850 22px/1 saira,
+    sans-serif;
+}
+@media (max-width: 1130px) {
+  .place sup {
+    font-size: 10px;
+    margin-left: 1px;
+  }
+  .saira .place b {
+    font-size: 20px;
+  }
+}
+.saira .brand {
+  font:
+    italic 850 25px/1 saira,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.discordHead {
+  padding-top: 4px;
+}
+.discordHead .ico {
+  margin-right: 4px;
+}
+.customTags {
+  margin: 12px 0;
+}
+.customTags small {
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.customTags .picks span {
+  border: 1px dashed var(--edge);
+  background: transparent;
+}
+.customTags .picks input:checked + span {
+  border: 1px solid var(--signal);
+}
+@media (max-width: 1040px) {
+  .saira .top {
+    gap: 16px;
+  }
+  .saira .top nav {
+    gap: 15px;
+  }
+  .saira .brand {
+    font-size: 22px;
+  }
+}
+@media (max-width: 780px) {
+  .saira h1 {
+    font-size: clamp(25px, 7vw, 36px);
+  }
+  .saira .small h1 {
+    font-size: clamp(24px, 7vw, 38px);
+  }
+  .saira .brand {
+    font-size: 20px;
+  }
+}
+/* Size the hero independently from the tools and the profile artwork. */
+main:has(.rosterControls) .small .art {
+  min-height: clamp(174px, 15vw, 215px);
+}
+main:has(.rosterControls) .small .pose {
+  width: clamp(300px, 37vw, 488px);
+}
+main:has(.rosterControls) .small h1 {
+  font-size: clamp(48px, 5.6vw, 76px);
+}
+@media (max-width: 700px) {
+  .poster:not(.small) .art {
+    min-height: 184px;
+  }
+  main:has(.rosterControls) .small .art {
+    min-height: 166px;
+  }
+  main:has(.rosterControls) .small .pose {
+    width: clamp(245px, 66vw, 320px);
+  }
+  main:has(.rosterControls) .small h1 {
+    font-size: clamp(34px, 9vw, 50px);
+  }
+}
+.studio {
+  grid-template-columns: minmax(0, 1.45fr) minmax(362px, 1fr);
+  align-items: start;
+}
+.studio .cardView {
+  gap: 14px;
+}
+.studio .cardTools {
+  gap: 14px;
+}
+.cardTools #lookup {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.cardTools #lookup label {
+  flex: 1;
+}
+.cardTools #lookup button {
+  height: 44px;
+  width: 46px;
+}
+.cardTools label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cardTools .artSource,
+.cardTools .cardGrid,
+.cardTools .cardPersonal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cardTools .artSource {
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg);
+  gap: 4px;
+}
+.cardTools .artSource button {
+  border: none;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 7px 5px;
+}
+.cardTools .artSource button:not(.primary) {
+  background: transparent;
+  color: var(--muted);
+}
+.cardTools .cardGrid .select:nth-child(3) {
+  grid-column: 1/-1;
+}
+.cardTools .select select {
+  padding-left: 11px;
+  padding-right: 29px;
+  text-overflow: ellipsis;
+  min-height: 44px;
+}
+.cardTools .select .ico {
+  right: 9px;
+}
+.cardTools input[aria-invalid="true"] {
+  border-color: var(--signal);
+}
+.cardTools .cardPersonal {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+}
+.cardTools .designTools {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+.cardTools .designTools label {
+  flex: 1 0 122px;
+}
+.cardTools .colors {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1 1 215px;
+  gap: 0;
+}
+.cardTools .colors .swatch {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  flex: 1;
+  width: auto;
+  height: auto;
+  background: none;
+}
+.cardTools .colors .swatch:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--ink);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  z-index: -1;
+}
+.cardTools .colors .swatch[aria-pressed="true"]:before {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.cardTools .colors .swatch:hover:before {
+  transform: scale(1.08);
+}
+.cardTools .colors .swatch:hover {
+  color: #fff;
+}
+.cardTools .check {
+  display: grid;
+  grid-template-columns: 22px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 0;
+}
+.cardTools .check + .check {
+  border-top: 1px solid var(--edge);
+}
+.cardTools .check span {
+  overflow-wrap: anywhere;
+}
+.cardTools .missingResult {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+#exports:empty,
+#options:empty {
+  display: none;
+}
+.cardView #legend {
+  display: block;
+  line-height: 1.5;
+}
+@media (min-width: 901px) and (min-height: 650px) {
+  .cardView {
+    position: sticky;
+    top: 18px;
+  }
+}
+@media (max-width: 900px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 620px;
+    margin-inline: auto;
+    gap: 16px;
+  }
+  .cardView #exports > button {
+    flex: 1 1 auto;
+  }
+  .cardView #legend {
+    font-size: 13px;
+  }
+}
+@media (max-width: 500px) {
+  .studio .cardTools {
+    padding: 14px;
+  }
+  .cardTools .cardGrid,
+  .cardTools .cardPersonal {
+    gap: 10px;
+  }
+  .cardTools .select select {
+    font-size: 14px;
+    padding-left: 9px;
+    padding-right: 25px;
+  }
+  .cardTools .cardPersonal {
+    grid-template-columns: 1fr;
+  }
+  .cardTools input {
+    padding: 9px;
+  }
+  .cardTools input,
+  .cardTools select {
+    font-size: 16px;
+  }
+  .cardView #exports {
+    gap: 8px;
+  }
+  .cardView #exports button {
+    font-size: 14px;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .studio .cardTools {
+    padding: 11px;
+  }
+  .cardTools .artSource button {
+    font-size: 13px;
+  }
+  .cardTools .cardGrid:not(.boards) {
+    grid-template-columns: 1fr;
+  }
+  .cardTools .select select {
+    font-size: 13px;
   }
 }

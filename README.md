@@ -6,9 +6,9 @@
 </a>
 
 <p align="center">
-  <a href="https://tf-track.vercel.app/#roster"><strong>Open TF TRACK</strong></a>　·　
-  <a href="https://github.com/w-rakeeb/tf-track/releases/latest/download/TF-TRACK.apk"><strong>Download APK</strong></a>　·　
-  <a href="https://tf-track.vercel.app/showcase/"><strong>Interactive tour</strong></a>
+  <a href="https://tf-track.vercel.app/#roster"><strong>Web app</strong></a> ·
+  <a href="https://github.com/w-rakeeb/tf-track/releases/latest/download/TF-TRACK.apk"><strong>Android APK</strong></a> ·
+  <a href="https://tf-track.vercel.app/showcase/"><strong>Tour</strong></a>
 </p>
 
 **TF TRACK** is a teammate journal for **THE FINALS** on Android and the web. Save the player who held the last cashout, find them by a callout you remember, and invite them back for the next round.
@@ -53,7 +53,7 @@ Export a **1080 × 660 PNG** from published results or design a custom Ranked or
 
 Use the app locally without signing in. Export a JSON backup before switching devices, or join the same encrypted room on Android and the web. **Anyone with your room code can read and edit that roster.** Team invitations use a separate code.
 
-[Android guide](docs/GUIDE.md)　·　[Web guide](docs/WEB.md)　·　[Releases and checksums](https://github.com/w-rakeeb/tf-track/releases/latest)
+[Android guide](docs/GUIDE.md) · [Web guide](docs/WEB.md) · [Releases](https://github.com/w-rakeeb/tf-track/releases/latest)
 
 <details>
 <summary><strong>Privacy and data sources</strong></summary>
@@ -62,15 +62,16 @@ Use the app locally without signing in. Export a JSON backup before switching de
 - Public searches and the ID used for a profile lookup go to the leaderboard provider. Profile IDs do not verify account ownership. Older season results may be cached for 30 days. The first all-season club lookup can use substantial data.
 - Creators load portraits from Twitch and YouTube. The separate Web leaderboard opens a third-party site in Android WebView.
 - Room sync uses a separate private GitHub repository. Sharing a lineup sends its name, mode and member IDs to the team service for encrypted storage. Local favorites, card drafts, themes and team credentials do not travel with a room code.
-- The showcase uses fictional profiles and sample scores.
+- The showcase uses fictional profiles and sample scores. Find the signed APK and its checksum on the [releases page](https://github.com/w-rakeeb/tf-track/releases/latest).
 
 </details>
 
 <details>
 <summary><strong>Development and credits</strong></summary>
 
-[Build and sync](docs/DEVELOPMENT.md)　·　[Roadmap](docs/CHECKPOINT.md)　·　[Artwork, fonts and licenses](docs/CREDITS.md)　·　[Leaderboard API](https://api.the-finals-leaderboard.com/)
+[Build and sync](docs/DEVELOPMENT.md) · [Roadmap](docs/CHECKPOINT.md) · [Artwork, fonts and licenses](docs/CREDITS.md) · [Leaderboard API](https://api.the-finals-leaderboard.com/)
 
 </details>
 
-Android 8.0+　·　Built by [w-rakeeb](https://github.com/w-rakeeb)　·　Independent fan project
+Android 8.0+ · Built by [w-rakeeb](https://github.com/w-rakeeb)<br>
+Independent fan project for THE FINALS

@@ -1,6 +1,6 @@
 # TF TRACK on the web
 
-[Standings](https://tf-track.vercel.app/) · [Roster](https://tf-track.vercel.app/#roster) · [Teams](https://tf-track.vercel.app/#teams) · [Card Studio](https://tf-track.vercel.app/#studio)
+[Product tour](https://tf-track.vercel.app/showcase/) · [Standings](https://tf-track.vercel.app/) · [Roster](https://tf-track.vercel.app/#roster) · [Teams](https://tf-track.vercel.app/#teams) · [Card Studio](https://tf-track.vercel.app/#studio)
 
 ## Find a player
 
@@ -23,7 +23,7 @@ The browser stores roster data and credentials in local site storage. The roster
 
 Use **Add player** or **+** and enter Name#0000. Choose multiple presets or add your own options under **Your tags**. Existing custom labels stay on saved players. Deselect an option to remove it from a player. Empty custom fields disappear on save.
 
-For Discord, enter the display name and then the username. **Scan Discord** lets you capture a camera photo, choose an image or paste a screenshot. The browser downloads the scanner when you first read text. All image processing runs locally. Frame the two lines and choose **Read text**. Check both fields before **Use names**, especially punctuation and digits. You can swap the lines or type corrections. The English model may miss decorative characters, non-Latin text or icons. Save the player to keep your edits. Use **Photo** separately for an avatar.
+For Discord, enter the display name and then the username. **Scan Discord** lets you capture a camera photo, choose an image or paste a screenshot. The browser downloads the scanner when you first read text. All image processing runs locally. Frame the two lines and choose **Read text**. The scanner looks for the handle beneath the display name and drops trailing status text after common Discord separators. Check both fields before **Use names**, especially punctuation and digits. You can swap the lines or type corrections. The English model may miss decorative characters, non-Latin text or icons. Save the player to keep your edits. Use **Photo** separately for an avatar.
 
 Games entered in the editor are the games played before logging sessions. Use **History** to record the mode, date, game count and note. The roster totals both. A private player card uses your notes and manual ratings. Check its visibility settings before sending. Review a filtered list before copying it.
 

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131216">
+  <title>TF TRACK · A teammate tracker for THE FINALS</title>
+  <meta name="description" content="Remember teammates, put a trio together, compare standings and share your player card. Explore TF TRACK for Android and the web.">
+  <meta property="og:title" content="TF TRACK · Play with them again">
+  <meta property="og:description" content="A roster, team planner and leaderboard companion for THE FINALS.">
+  <meta property="og:image" content="https://tf-track.vercel.app/showcase/media/cover.jpg">
+  <meta property="og:image:alt" content="The TF TRACK roster on an Android phone beside a contestant in the arena.">
+  <link rel="canonical" href="https://tf-track.vercel.app/showcase/">
+  <meta property="og:url" content="https://tf-track.vercel.app/showcase/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/tf.svg">
+  <link rel="preload" href="/assets/saira.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/showcase/tour.css">
+  <script defer src="/showcase/tour.js"></script>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#top" aria-label="TF Track home"><svg class="mark" viewBox="25 72 212 112" aria-hidden="true" width="64" height="34"><path fill="currentColor" d="M43 76H100L93.57 100H79.57L58.13 180H29.13L50.57 100H36.57Z M109 76H166L159.57 100H131.57L127.55 115H153.55L147.39 138H121.39L110.13 180H81.13Z M175 76H232L225.57 100H211.57L190.13 180H161.13L182.57 100H168.57Z"/></svg><span>TF TRACK</span></a>
+      <nav aria-label="Tour sections">
+        <a href="#roster">Roster</a><a href="#teams">Teams</a><a href="#ranks">Ranks</a><a href="#cards">Card Studio</a>
+      </nav>
+      <a class="repository" href="https://github.com/w-rakeeb/tf-track"><svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#github"></use></svg>GitHub</a>
+    </div>
+  </header>
+  <main>
+    <section id="top" class="cover chapter" aria-labelledby="hero-title">
+      <div class="frame">
+        <div class="race" aria-hidden="true"></div><div class="texture" aria-hidden="true"></div>
+        <div class="streamers" aria-hidden="true"></div>
+        <div class="visual" data-ui>
+          <img class="contestant" src="/assets/champion.webp" alt="" width="940" height="1080" fetchpriority="high">
+          <div class="handset hero-phone"><i class="key"></i><i class="key sound"></i><div class="glass"><img class="screen" src="/showcase/media/roster.webp" alt="TF TRACK on Android showing NovaRush, Orbit and FrostByte with their tags and rank emblems." width="848" height="1848" fetchpriority="high"><i class="lens"></i></div></div>
+        </div>
+        <div class="copy">
+          <div class="brand printed"><svg class="mark" viewBox="25 72 212 112" aria-hidden="true" width="64" height="34"><path fill="currentColor" d="M43 76H100L93.57 100H79.57L58.13 180H29.13L50.57 100H36.57Z M109 76H166L159.57 100H131.57L127.55 115H153.55L147.39 138H121.39L110.13 180H81.13Z M175 76H232L225.57 100H211.57L190.13 180H161.13L182.57 100H168.57Z"/></svg><span>TF TRACK</span></div>
+          <h1 id="hero-title">Play with<br><em>them again.</em></h1>
+          <p>Remember teammates and track your rank in <strong>THE FINALS</strong>.</p>
+          <div class="actions"><a class="action" href="/#roster">Open tracker <svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a><a class="apk" href="https://github.com/w-rakeeb/tf-track/releases/latest/download/TF-TRACK.apk"><svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg> Android APK</a></div>
+          <div class="formats printed"><svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#smartphone"></use></svg>Android <svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#monitor"></use></svg>Web</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roster" class="capture chapter" data-scene="names" aria-labelledby="capture-title">
+      <div class="frame">
+        <div class="race" aria-hidden="true"></div><div class="texture" aria-hidden="true"></div>
+        <div class="copy">
+          <h2 id="capture-title">Add from<br><em>Discord.</em></h2>
+          <p>Scan a screenshot or use your camera. Check both names, then tag your teammate’s playstyle.</p>
+          <div class="switch" role="group" aria-label="Player editor preview"><button type="button" data-view="names" aria-pressed="true">Names</button><button type="button" data-view="tags" aria-pressed="false">Gameplay</button></div>
+          <a class="text-link" href="/#roster">Open roster <svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+        </div>
+        <div class="visual" data-ui>
+          <div class="handset edit-phone"><i class="key"></i><i class="key sound"></i><div class="glass"><img class="screen" src="/showcase/media/editor.webp" alt="New player with Embark ID Orbit#1234, Discord display name Orbit Prime and username orbit.prime_27." width="848" height="1848" loading="lazy"><i class="lens"></i></div></div>
+          <div class="focus-pair" data-example="names">
+            <div class="identity">
+              <svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#discord"></use></svg><span><b>Orbit Prime</b><small>orbit.prime_27</small></span>
+              <i></i><i></i>
+            </div>
+          </div>
+          <img loading="lazy" class="popup tags" data-example="tags" alt="Gameplay picker with Great and the custom tag Clutch selected." src="/showcase/media/tags.webp" width="794" height="930">
+        </div>
+      </div>
+    </section>
+
+    <section id="teams" class="lineup chapter" aria-labelledby="team-title">
+      <div class="frame">
+        <div class="race" aria-hidden="true"></div><div class="texture" aria-hidden="true"></div>
+        <img loading="lazy" class="runner" src="/assets/runner.webp" width="940" height="750" alt="">
+        <div class="copy">
+          <h2 id="team-title">Build<br><em>a trio.</em></h2>
+          <p>Use match notes to pick your next trio. Send a private invite code.</p>
+          <a class="text-link" href="/#teams">Plan a team <svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+        </div>
+        <div class="visual" data-ui>
+          <div class="history">
+            <div><svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#history"></use></svg><span>Match history</span></div>
+            <b>Orbit#1234</b><span>Ranked Cashout · 3 games</span>
+            <p>Stopped the last steal in Monaco.</p>
+          </div>
+          <img class="team-panel" src="/showcase/media/team.webp" width="738" height="660" alt="Eclipse has filled three Ranked Cashout slots. NovaRush leads, Orbit joined and FrostByte is listed." loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section id="ranks" class="ranks chapter" data-scene="standings" aria-labelledby="ranks-title">
+      <div class="frame">
+        <div class="race" aria-hidden="true"></div><div class="texture" aria-hidden="true"></div>
+        <div class="copy">
+          <h2 id="ranks-title">Check<br><em>the gap.</em></h2>
+          <p>Find players and clubs across seasons. Compare ranks and scores.</p>
+          <div class="switch" role="group" aria-label="Leaderboard preview"><button type="button" data-view="standings" aria-pressed="true">Standings</button><button type="button" data-view="comparison" aria-pressed="false">Compare</button></div>
+          <a class="text-link" href="/#leaderboard">Open leaderboard <svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+        </div>
+        <div class="visual" data-ui>
+          <div class="laptop">
+            <div class="lid">
+              <img loading="lazy" src="/showcase/media/board.webp" width="2480" height="1700" alt="The web leaderboard with Season 12 example standings, club tags, platform handles and league scores.">
+              <img loading="lazy" class="matchup" data-example="comparison" src="/showcase/media/matchup.webp" width="2284" height="856" alt="Redline and Kestrel in a head-to-head comparison, one place apart.">
+            </div>
+            <div class="deck"></div>
+          </div>
+          <div class="score">
+            <span><b>Redline</b>70,585 RS</span>
+            <strong>891 <small>RS</small><small>difference</small></strong>
+            <span><b>Kestrel</b>69,694 RS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cards" class="studio chapter" data-scene="ranked" aria-labelledby="cards-title">
+      <div class="frame">
+        <div class="race" aria-hidden="true"></div><div class="texture" aria-hidden="true"></div>
+        <div class="streamers" aria-hidden="true"></div>
+        <div class="copy">
+          <h2 id="cards-title">Make<br><em>your card.</em></h2>
+          <p>Share Ranked or Sponsor stats as a PNG. Use results from the board or enter your own.</p>
+          <div class="switch" role="group" aria-label="Player card in front"><button type="button" data-view="ranked" aria-pressed="true">Ranked</button><button type="button" data-view="sponsor" aria-pressed="false">Sponsor</button></div>
+          <a class="text-link" href="/#studio">Open Card Studio <svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a>
+        </div>
+        <div class="visual" data-ui>
+          <img class="print sponsor" loading="lazy" src="/showcase/media/card-sponsor.webp" width="1080" height="660" alt="Custom Sponsor card for Orbit, with ISEUL-T and 725,019 fans.">
+          <img class="print ranked" loading="lazy" src="/showcase/media/card-ranked.webp" width="1080" height="660" alt="Custom Ranked card for Orbit, showing Diamond 2, 34,801 rank score and Heavy.">
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="end">
+      <div>
+        <h2>One roster.<br>Two devices.</h2>
+        <p>Keep it on one device, back it up as a file or join the same encrypted room on Android and the web. Anyone with the room code can read and edit the roster.</p>
+        <div class="actions"><a class="action" href="/#roster">Open tracker <svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#arrow-up-right"></use></svg></a><a class="apk" href="https://github.com/w-rakeeb/tf-track/releases/latest/download/TF-TRACK.apk"><svg class="ico " width="22" height="22" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg> Android APK</a></div>
+      </div>
+      <a class="end-mark" href="#top" aria-label="Back to the top"><svg class="mark" viewBox="25 72 212 112" aria-hidden="true" width="64" height="34"><path fill="currentColor" d="M43 76H100L93.57 100H79.57L58.13 180H29.13L50.57 100H36.57Z M109 76H166L159.57 100H131.57L127.55 115H153.55L147.39 138H121.39L110.13 180H81.13Z M175 76H232L225.57 100H211.57L190.13 180H161.13L182.57 100H168.57Z"/></svg></a>
+    </div>
+    <div class="credits">
+      <p>Independent fan project by <a href="https://github.com/w-rakeeb">w-rakeeb</a>. The tour uses fictional profiles and sample scores.</p>
+      <nav aria-label="Documentation"><a href="https://github.com/w-rakeeb/tf-track/blob/main/docs/GUIDE.md">Android guide</a><a href="https://github.com/w-rakeeb/tf-track/blob/main/docs/WEB.md">Web guide</a><a href="https://github.com/w-rakeeb/tf-track/blob/main/docs/CREDITS.md">Credits</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

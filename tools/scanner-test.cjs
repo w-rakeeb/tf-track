@@ -28,6 +28,13 @@ function pair(...labels) {
 assert.deepEqual(pair("Orbit Prime", "@orbit.prime_27"), ["Orbit Prime", "orbit.prime_27"]);
 assert.deepEqual(pair("FrostByte", "frost_byte « he/him"), ["FrostByte", "frost_byte"]);
 assert.deepEqual(pair("Nova", "nova . rush • they/them"), ["Nova", "nova.rush"]);
+for (const dot of ["•", "*", "+", "·", "●", "«"]) {
+  assert.deepEqual(pair("Nova // Sky's duo ©", "nova.sun_22 " + dot + " Lens 35 mm", "CREW", "Message"),
+    ["Nova // Sky's duo", "nova.sun_22"]);
+}
+assert.deepEqual(pair("A+B", "@orbit_0"), ["A+B", "orbit_0"]);
+assert.deepEqual(pair("Blue", "blue.fox", "CLUB"), ["Blue", "blue.fox"]);
+assert.deepEqual(pair("星の子", "star.name"), ["星の子", "star.name"]);
 for (const lines of [
   ["Display only"],
   ["Roles", "Member Since"],

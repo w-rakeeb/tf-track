@@ -4,42 +4,54 @@
 function discordPair(passes) {
   const candidates = [],
     alternates = new Set();
-  const display = (s) => s.trim().replace(/^(?:[|>»]+\s+)/, "");
-  const user = (s) =>
-    s
-      .trim()
-      .replace(/^@\s*/, "")
-      .replace(/\s*([._])\s*/g, "$1")
-      .toLowerCase();
+  // Discord puts the speaker button on the first line and optional profile
+  // text after the handle on the second. OCR often sees the dot as * or +.
+  const display = (s) => s.trim().replace(/^[|>»]+\s+/, "").replace(/\s+(?:©|®|🔊|🔈|🔉|◉|ⓘ|\(\(\)\))$/u, "").trim();
+  const separator = /\s*[•·|«»●∙◦▪]\s*|\s+[-–—:*+<>]\s+|\s+(?=(?:he|she|they|it|him|her|them)\s*\/)/i;
+  const user = (s) => s.trim().replace(/^@\s*/, "").replace(/\s*([._])\s*/g, "$1").toLowerCase();
   const valid = (s) => /^[a-z0-9._]{2,32}$/.test(s) && !s.includes("..");
   const ignored =
     /^(discord|about me|note|member since|send message|add friend|message|profile|roles|online|offline|friends|mutual servers|mutual friends|more|activity|edit profile|invite|user profile|connections)$/i;
-  for (const lines of passes) {
-    for (const l of lines)
-      if (l.value.trim().length > 1 && !ignored.test(l.value)) alternates.add(l.value.trim());
+  for (const [pass, lines] of passes.entries()) {
+    for (const l of lines) {
+      const raw = display(l.value);
+      const handle = raw.split(separator)[0];
+      if (raw.length > 1 && !ignored.test(raw))
+        alternates.add(handle !== raw && valid(user(handle)) ? user(handle) : raw);
+    }
     for (const top of lines) {
       const name = display(top.value);
-      if (!name || ignored.test(name) || name.length > 100 || !/[a-zA-Z0-9]/.test(name)) continue;
+      if (!name || !top.h || ignored.test(name) || name.length > 100 || !/[\p{L}\p{N}]/u.test(name)) continue;
       for (const bottom of lines) {
         const gap = (bottom.y - top.y - top.h) / top.h;
-        if (gap < -0.2 || gap > 2.25 || bottom.h > top.h * 1.4 || Math.abs(top.x - bottom.x) > top.h * 2.5)
-          continue;
-        let username = user(
-          bottom.value.split(/\s*[•·|«»●∙◦]\s*|\s+[-–—:]\s+|\s+(?=(?:he|she|they|it|him|her|them)\s*\/)/i)[0],
-        );
+        const offset = Math.abs(top.x - bottom.x) / top.h;
+        if (gap < -0.2 || gap > 1.9 || !bottom.h || bottom.h > top.h * 1.4 || offset > 2) continue;
+        const raw = bottom.value.trim();
+        const handle = raw.split(separator)[0];
+        const username = user(handle);
         if (ignored.test(username) || !valid(username)) continue;
+        // Don't skip a handle and match its guild tag or a button underneath it.
+        if (lines.some((l) => l.y > top.y + top.h * 0.8 && l.y < bottom.y - bottom.h * 0.5 &&
+            Math.abs(l.x - top.x) < top.h * 1.3)) continue;
         const score =
-          Math.min(1.85, top.h / bottom.h) * 32 +
-          top.conf * 0.22 +
-          bottom.conf * 0.22 +
+          Math.min(1.5, top.h / bottom.h) * 32 +
+          (pass === 0 ? 8 : 0) +
+          top.conf * 0.32 +
+          bottom.conf * 0.16 +
           Math.min(24, top.h * 0.24) -
-          Math.abs(gap - 0.43) * 15 -
-          (Math.abs(top.x - bottom.x) / top.h) * 18 +
-          (username === bottom.value ? 15 : 0) +
-          (bottom.value.startsWith("@") ? 20 : 0);
-        candidates.push({ name, username, score });
+          Math.abs(gap - 0.5) * 19 -
+          offset * 18 +
+          (handle !== raw ? 33 : 0) +
+          (raw.startsWith("@") ? 20 : 0) -
+          (name.length === 1 && top.conf < 65 ? 42 : 0) -
+          (/^[A-Z]{2,5}$/.test(handle) ? 18 : 0);
+        if (score >= 48) candidates.push({ name, username, score });
       }
     }
+  }
+  for (const c of candidates) {
+    const matches = candidates.filter((v) => v.name === c.name && v.username === c.username);
+    c.score += Math.min(18, (matches.length - 1) * 9);
   }
   candidates.sort((a, b) => b.score - a.score);
   const choices = [...alternates].slice(0, 30);

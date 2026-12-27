@@ -10,7 +10,7 @@ Choose **Add custom field** for an extra category like Playstyle. Create its opt
 
 **Prior games** is the number already played before you started logging sessions. **Rank score** can be entered manually or copied from a leaderboard result. Selecting several ranks displays the first one on the card. No game sign-in is required.
 
-For Discord, enter the display name first and the username second. **Scan Discord** accepts a camera photo or a screenshot from the system picker. Frame the two lines or drag a box around them, then tap **Read text**. Check the spelling, dots, digits and underscores. You can swap the lines, select another detected line or type a correction. **Use names** changes only the draft. Save the player when you are ready.
+For Discord, enter the display name first and the username second. **Scan Discord** accepts a camera photo or a screenshot from the system picker. Frame the two lines or drag a box around them, then tap **Read text**. The scanner looks for the username before a status or pronoun separator. Check the spelling, dots, digits and underscores. If the camera returns an unreadable photo, choose **Retake photo** or **Choose image** without leaving the draft. You can swap the lines, select another detected line or type a correction. **Use names** changes only the draft. Save the player when you are ready.
 
 Scanning uses the bundled English text model on the device. Stylized names, non-Latin text, emojis and glare may need manual entry. Use **Add photo** separately to save an avatar. Scans do not become player photos.
 

@@ -19,9 +19,10 @@ public final class CardProvider extends ContentProvider {
     public ParcelFileDescriptor openFile(Uri uri,String mode)throws FileNotFoundException{
         File f=resolve(uri);if(System.currentTimeMillis()-f.lastModified()>86400000L)throw new FileNotFoundException();
         if("r".equals(mode))return ParcelFileDescriptor.open(f,ParcelFileDescriptor.MODE_READ_ONLY);
-        if(f.isFile()&&f.getName().endsWith(".jpg")&&mode.matches("w|wt|rw|rwt")){
-            int access=mode.startsWith("r")?ParcelFileDescriptor.MODE_READ_WRITE:ParcelFileDescriptor.MODE_WRITE_ONLY;
-            return ParcelFileDescriptor.open(f,access|ParcelFileDescriptor.MODE_TRUNCATE);
+        if(f.isFile()&&f.getName().endsWith(".jpg")&&mode.matches("w|wt|wa|rw|rwt")){
+            // A camera can reopen an existing JPEG in rw mode to update EXIF.
+            // Only truncate when the requested mode calls for it.
+            return ParcelFileDescriptor.open(f,ParcelFileDescriptor.parseMode(mode));
         }
         throw new FileNotFoundException();
     }

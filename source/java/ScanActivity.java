@@ -9,6 +9,8 @@ import android.provider.MediaStore;
 import android.view.*;
 import android.webkit.*;
 import android.widget.Toast;
+import android.media.ExifInterface;
+import android.app.AlertDialog;
 import java.io.*;
 import java.util.*;
 
@@ -18,6 +20,9 @@ public final class ScanActivity extends Activity {
     private static final int ACCESS=Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
     private File photo;
     private Uri source;
+    private boolean returned;
+    private volatile String frameType="image/jpeg";
+    private static final int MAX_SIDE=2400;
     private WebView web;
     private volatile byte[] frame;
     private Uri output(){return Uri.parse("content://"+getPackageName()+".cards/"+photo.getName());}
@@ -30,10 +35,16 @@ public final class ScanActivity extends Activity {
             String file=state.getString("photo");
             if(file!=null&&file.matches("scan-[a-f0-9-]{36}\\.jpg"))photo=new File(getCacheDir(),file);
             String uri=state.getString("source");
-            if(uri!=null)prepare(Uri.parse(uri));
+            returned=state.getBoolean("returned");
+            if(returned)prepare(uri==null?null:Uri.parse(uri),null);
             return;
         }
-        boolean camera=getIntent().getBooleanExtra("camera",false);
+        launch(getIntent().getBooleanExtra("camera",false));
+    }
+    private void launch(boolean camera){
+        releasePhoto();
+        source=null;
+        returned=false;
         try{
             Intent i;
             if(camera){
@@ -49,43 +60,124 @@ public final class ScanActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);
+        out.putBoolean("returned",returned);
         if(photo!=null)out.putString("photo",photo.getName());
         if(source!=null)out.putString("source",source.toString());
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
         if(request!=1||result!=RESULT_OK){finish();return;}
-        if(photo!=null)revokeUriPermission(output(),ACCESS);
-        Uri uri=photo!=null?output():data==null?null:data.getData();
-        if(uri==null||!"content".equals(uri.getScheme())){fail("No image selected");return;}
-        prepare(uri);
+        // Some camera apps return a separate URI or a thumbnail even with EXTRA_OUTPUT.
+        Uri uri=data==null?null:data.getData();
+        if(uri!=null&&(!"content".equals(uri.getScheme())||uri.getAuthority()==null||
+           uri.getAuthority().equals(getPackageName()+".cards")))uri=null;
+        Bitmap thumbnail=null;
+        if(photo!=null&&data!=null)try{
+            Object extra=data.getExtras()==null?null:data.getExtras().get("data");
+            if(extra instanceof Bitmap)thumbnail=(Bitmap)extra;
+        }catch(RuntimeException ignored){}
+        returned=true;
+        prepare(uri,thumbnail);
     }
-    private void prepare(Uri uri){
-        source=uri;
-        new Thread(()->{
-            try{
-                Bitmap image;
-                if(Build.VERSION.SDK_INT>=28){
-                    image=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),uri),(decoder,info,src)->{
-                        int dim=Math.max(info.getSize().getWidth(),info.getSize().getHeight());
-                        decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-                        if(dim>2500)decoder.setTargetSize(Math.max(1,(int)(info.getSize().getWidth()*2500.0/dim)),Math.max(1,(int)(info.getSize().getHeight()*2500.0/dim)));
-                    });
-                }else{
-                    BitmapFactory.Options opts=new BitmapFactory.Options();opts.inJustDecodeBounds=true;
-                    try(InputStream in=getContentResolver().openInputStream(uri)){BitmapFactory.decodeStream(in,null,opts);}
-                    opts.inJustDecodeBounds=false;opts.inSampleSize=1;
-                    while(Math.max(opts.outWidth,opts.outHeight)/opts.inSampleSize>2500)opts.inSampleSize*=2;
-                    try(InputStream in=getContentResolver().openInputStream(uri)){image=BitmapFactory.decodeStream(in,null,opts);}
+    private InputStream stream(File file,Uri uri)throws IOException{
+        InputStream input=file!=null?new FileInputStream(file):getContentResolver().openInputStream(uri);
+        if(input==null)throw new FileNotFoundException();
+        return input;
+    }
+    private Bitmap decode(File file,Uri uri){
+        if(file!=null&&file.length()==0)return null;
+        if(Build.VERSION.SDK_INT>=28)try{
+            ImageDecoder.Source input=file!=null?ImageDecoder.createSource(file):ImageDecoder.createSource(getContentResolver(),uri);
+            return ImageDecoder.decodeBitmap(input,(decoder,info,src)->{
+                int w=info.getSize().getWidth(),h=info.getSize().getHeight();
+                double scale=Math.min(1,(double)MAX_SIDE/Math.max(w,h));
+                decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                if(scale<1)decoder.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
+            });
+        }catch(IOException|RuntimeException|OutOfMemoryError ignored){}
+        // Older Android versions and some provider-backed JPEGs need a stream decoder.
+        try{
+            BitmapFactory.Options opts=new BitmapFactory.Options();
+            opts.inJustDecodeBounds=true;
+            try(InputStream in=stream(file,uri)){BitmapFactory.decodeStream(in,null,opts);}
+            if(opts.outWidth<=0||opts.outHeight<=0)return null;
+            opts.inJustDecodeBounds=false;
+            opts.inSampleSize=1;
+            while(Math.max(opts.outWidth,opts.outHeight)/opts.inSampleSize>MAX_SIDE)opts.inSampleSize*=2;
+            opts.inPreferredConfig=Bitmap.Config.RGB_565;
+            Matrix transform=new Matrix();
+            try(InputStream in=stream(file,uri)){
+                ExifInterface exif=new ExifInterface(in);
+                switch(exif.getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL)){
+                    case ExifInterface.ORIENTATION_FLIP_HORIZONTAL:transform.setScale(-1,1);break;
+                    case ExifInterface.ORIENTATION_ROTATE_180:transform.setRotate(180);break;
+                    case ExifInterface.ORIENTATION_FLIP_VERTICAL:transform.setScale(1,-1);break;
+                    case ExifInterface.ORIENTATION_TRANSPOSE:transform.setScale(1,-1);transform.postRotate(90);break;
+                    case ExifInterface.ORIENTATION_ROTATE_90:transform.setRotate(90);break;
+                    case ExifInterface.ORIENTATION_TRANSVERSE:transform.setScale(-1,1);transform.postRotate(90);break;
+                    case ExifInterface.ORIENTATION_ROTATE_270:transform.setRotate(270);break;
                 }
+            }catch(IOException|RuntimeException ignored){}
+            Bitmap b;
+            try(InputStream in=stream(file,uri)){b=BitmapFactory.decodeStream(in,null,opts);}
+            if(b==null||transform.isIdentity())return b;
+            Bitmap rotated=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),transform,true);
+            if(rotated!=b)b.recycle();
+            return rotated;
+        }catch(IOException|RuntimeException|OutOfMemoryError ignored){return null;}
+    }
+    private void prepare(Uri uri,Bitmap thumbnail){
+        source=uri;
+        File capture=photo;
+        new Thread(()->{
+            Bitmap image=null;
+            try{
+                // Read our own file directly. Give cameras which finish the write
+                // after RESULT_OK a short window before trying alternate results.
+                if(capture!=null){
+                    for(int delay:new int[]{0,120,320,600}){
+                        if(delay>0)SystemClock.sleep(delay);
+                        if(isDestroyed()||isFinishing())return;
+                        image=decode(capture,null);
+                        if(image!=null)break;
+                    }
+                }
+                if(image==null&&uri!=null)image=decode(null,uri);
+                if(image==null)image=thumbnail;
                 if(image==null)throw new IOException();
+                boolean lossless=(long)image.getWidth()*image.getHeight()<=1600000;
                 ByteArrayOutputStream out=new ByteArrayOutputStream();
-                try{if(!image.compress(Bitmap.CompressFormat.JPEG,97,out))throw new IOException();}
-                finally{image.recycle();}
+                if(!image.compress(lossless?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,97,out))throw new IOException();
+                frameType=lossless?"image/png":"image/jpeg";
                 frame=out.toByteArray();
-                runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())openScanner();});
-            }catch(IOException|RuntimeException|OutOfMemoryError e){runOnUiThread(()->fail("Can't open that image. Try a smaller screenshot."));}
+                runOnUiThread(()->{
+                    if(isFinishing()||isDestroyed())return;
+                    if(photo!=null)revokeUriPermission(output(),ACCESS);
+                    openScanner();
+                });
+            }catch(IOException|RuntimeException|OutOfMemoryError e){
+                runOnUiThread(()->retry(capture!=null));
+            }finally{
+                if(image!=null)image.recycle();
+                if(thumbnail!=null&&thumbnail!=image)thumbnail.recycle();
+            }
         },"discord-frame").start();
+    }
+    private void retry(boolean camera){
+        if(isDestroyed()||isFinishing())return;
+        releasePhoto();
+        new AlertDialog.Builder(this)
+            .setTitle(camera?"No usable photo returned":"Couldn’t read that image")
+            .setMessage("Try a new photo or choose a screenshot with both Discord names visible.")
+            .setPositiveButton(camera?"Retake photo":"Choose image",(d,w)->launch(camera))
+            .setNeutralButton(camera?"Choose image":"Take photo",(d,w)->launch(!camera))
+            .setNegativeButton("Cancel",(d,w)->finish()).setOnCancelListener(d->finish()).show();
+    }
+    private void releasePhoto(){
+        if(photo==null)return;
+        revokeUriPermission(output(),ACCESS);
+        photo.delete();
+        photo=null;
     }
     private void fail(String message){
         if(isDestroyed()||isFinishing())return;
@@ -95,8 +187,8 @@ public final class ScanActivity extends Activity {
         String path=uri.getPath();
         if("https".equals(uri.getScheme())&&"appassets.androidplatform.net".equals(uri.getAuthority())&&path!=null)try{
             if("/scan/saira.ttf".equals(path))return response("font/ttf",getResources().openRawResource(R.font.saira));
-            byte[] jpg=frame;
-            if("/frame".equals(path)&&jpg!=null)return response("image/jpeg",new ByteArrayInputStream(jpg));
+            byte[] bytes=frame;
+            if("/frame".equals(path)&&bytes!=null)return response(frameType,new ByteArrayInputStream(bytes));
             if(path.matches("/scan/(index\\.html|scan\\.css|(?:android|scan|recognize)\\.js|eng\\.traineddata|tesseract-core-lstm\\.(?:js|wasm))")){
                 String type=path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":path.endsWith(".wasm")?"application/wasm":"application/octet-stream";
                 return response(type,getAssets().open(path.substring(1)));
@@ -148,7 +240,7 @@ public final class ScanActivity extends Activity {
     @Override protected void onDestroy(){
         if(web!=null){web.removeJavascriptInterface("ScanHost");web.stopLoading();web.destroy();web=null;}
         frame=null;
-        if(photo!=null&&!isChangingConfigurations()){revokeUriPermission(output(),ACCESS);photo.delete();}
+        if(!isChangingConfigurations())releasePhoto();
         super.onDestroy();
     }
 }

@@ -41,7 +41,7 @@ public final class MainActivity extends Activity {
     boolean boardFromMore;
     boolean editingRank;
     String rankOrigin="";
-    static final String VERSION="1.8.0";
+    static final String VERSION="1.8.1";
     final Handler main=new Handler(Looper.getMainLooper());
     final Runnable auto=()->sync(false);
     final LinkedHashMap<String,EditText> inputs=new LinkedHashMap<>();
